@@ -10,6 +10,13 @@ Aplicación web instalable (PWA) con animación 3D interactiva 360°, 12 ejercic
 5. Espera 1 a 2 minutos y abre tu enlace `https://TU-USUARIO.github.io/kettlebell-6kg/` en **Chrome** en tu Motorola.
 6. Toca **Instalar App** (o menú `⋮` → *Agregar a la pantalla principal* → *Instalar*).
 
+## Tres rutinas, todas de pie
+- **Mañana** (6 ejercicios, sin pesa): movilidad y activación.
+- **Tarde** (12 ejercicios, con la pesa de 6 kg): fuerza. Es la única que marca el día en el calendario.
+- **Noche** (4 ejercicios, sin pesa): estiramiento y respiración.
+
+La app propone la que toca según la hora (antes de las 12, de 12 a 19, después).
+
 ## Guía por voz
 Usa la voz en español que ya tiene tu teléfono. Si no habla sin internet: Ajustes de Android → *Salida de texto a voz* → instala **Español (México)**. Se enciende o apaga con el botón **Voz**.
 

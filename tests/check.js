@@ -13,7 +13,8 @@ const hook = `
   globalThis.__kb = {
     EXERCISES, state,
     build() { athlete = buildAthlete(); props = buildProps(); camera = new THREE.PerspectiveCamera(); },
-    pose(i, u, err) { showErrorMode = err; updatePose(EXERCISES[i], u * EXERCISES[i].cycleSec); athlete.root.updateMatrixWorld(true); },
+    ALL, ROUTINES, setRoutine: (r) => setRoutine(r), list: () => list,
+    pose(i, u, err) { showErrorMode = err; updatePose(ALL[i], u * ALL[i].cycleSec); athlete.root.updateMatrixWorld(true); },
     get athlete() { return athlete; }, get props() { return props; },
     breathAt: (ex, sec) => breathAt(ex, sec), rollDates: (d) => rollDates(d),
     hf: () => hf, openHF: () => openHandsFree(), hfTick: (dt) => hfTick(dt),
@@ -53,6 +54,7 @@ function boot({ three = true, stored, voice } = {}) {
   if (three) ctx.THREE = THREE;
   vm.createContext(ctx);
   vm.runInContext(src, ctx);
+  ctx.__kb.setRoutine('tarde'); // las pruebas no dependen de la hora en que se corran
   return { kb: ctx.__kb, els, store };
 }
 
@@ -67,10 +69,10 @@ check('sin Three.js la app arranca y muestra la lista', () => {
   assert.ok(els.drawerList && els.drawerList.innerHTML.includes('drawer-item'), 'lista vacía');
 });
 
-check('brazos y piernas sin estirarse, y la pesa en la mano (12 ejercicios, correcto y evitar)', () => {
+check('brazos y piernas sin estirarse, y la pesa en la mano (los 17 ejercicios, correcto y evitar)', () => {
   const { kb } = boot(); kb.build();
   const bad = [];
-  kb.EXERCISES.forEach((ex, i) => [false, true].forEach((err) => {
+  kb.ALL.forEach((ex, i) => [false, true].forEach((err) => {
     let arm = 0, leg = 0, bell = 0;
     for (let s = 0; s < 60; s++) {
       kb.pose(i, s / 60, err);
@@ -89,11 +91,11 @@ check('brazos y piernas sin estirarse, y la pesa en la mano (12 ejercicios, corr
   assert.strictEqual(bad.length, 0, bad.join('\n'));
 });
 
-check('manos apoyadas en el respaldo (remo y estiramiento) y en la pared', () => {
+check('manos apoyadas en el respaldo de la silla y en las paredes', () => {
   const { kb } = boot(); kb.build();
   const bad = [];
-  const at = (id) => kb.EXERCISES.findIndex((e) => e.id === id);
-  for (const [id, hands] of [['kb_chair_row', ['L']], ['cool_chair_stretch', ['L', 'R']]]) {
+  const at = (id) => kb.ALL.findIndex((e) => e.id === id);
+  for (const [id, hands] of [['kb_chair_row', ['L']], ['cool_chair_stretch', ['L', 'R']], ['calf_raises', ['L', 'R']]]) {
     for (let s = 0; s < 20; s++) {
       kb.pose(at(id), s / 20, false);
       const c = kb.props.chair;
@@ -111,13 +113,29 @@ check('manos apoyadas en el respaldo (remo y estiramiento) y en la pared', () =>
     const z = kb.athlete.joints.handL.z;
     if (Math.abs(z - (kb.props.wall.position.z - 0.05)) > 0.03) { bad.push('pared: mano despegada'); break; }
   }
+  for (let s = 0; s < 20; s++) {
+    kb.pose(at('wall_angels'), s / 20, false);
+    const face = kb.props.wall.position.z + 0.03;
+    for (const d of ['L', 'R']) {
+      const gap = kb.athlete.joints['hand' + d].z - face;
+      if (gap < 0 || gap > 0.05) { bad.push('ángeles: mano a ' + (gap * 100).toFixed(0) + ' cm de la pared'); s = 99; break; }
+    }
+  }
+  for (let s = 0; s < 20; s++) {
+    kb.pose(at('chest_wall_stretch'), s / 20, false);
+    const gap = (kb.props.wall.position.x - 0.03) - kb.athlete.joints.handR.x;
+    if (gap < -0.005 || gap > 0.04) { bad.push('pecho: mano a ' + (gap * 100).toFixed(0) + ' cm de la pared'); break; }
+  }
+  kb.pose(at('calf_raises'), 0, false); const low = kb.athlete.joints.ankleL.y;
+  kb.pose(at('calf_raises'), 0.5, false); const high = kb.athlete.joints.ankleL.y;
+  if (high - low < 0.04) bad.push('talones: casi no suben');
   assert.strictEqual(bad.length, 0, bad.join('\n'));
 });
 
-check('malla: sin valores rotos, normales hacia afuera y guías válidas en los 12', () => {
+check('malla: sin valores rotos, normales hacia afuera y guías válidas en los 17', () => {
   const { kb } = boot(); kb.build();
   const bad = new Set();
-  kb.EXERCISES.forEach((ex, i) => [false, true].forEach((err) => {
+  kb.ALL.forEach((ex, i) => [false, true].forEach((err) => {
     for (const u of [0, 0.25, 0.5, 0.75]) {
       kb.pose(i, u, err);
       kb.athlete.root.traverse((o) => {
@@ -270,6 +288,37 @@ check('empezar de nuevo borra las series de hoy y conserva tus días', () => {
   assert.strictEqual(kb.state.exIdx, 0);
   assert.strictEqual(kb.state.daysDone[0], true);
   assert.strictEqual(kb.state.history.length, 1);
+});
+
+check('rutinas: mañana y noche no marcan la de la tarde ni el día de fuerza', () => {
+  const { kb } = boot();
+  const run = runner(kb);
+  for (const [name, r] of Object.entries(kb.ROUTINES)) {
+    for (const [, ids] of r.blocks) for (const id of ids) assert.ok(kb.ALL.some((e) => e.id === id), name + ': no existe ' + id);
+  }
+  kb.setRoutine('manana');
+  assert.strictEqual(kb.list().map((e) => e.id).join(), 'warmup_shoulders,wall_angels,hip_circles,warmup_hinge,calf_raises,warmup_march');
+  kb.openHF(); run('done', 200000);
+  assert.strictEqual(kb.state.setsDone['manana:warmup_shoulders'], 1);
+  assert.strictEqual(kb.state.setsDone.warmup_shoulders, undefined, 'marcó la tarde');
+  assert.ok(kb.state.daysDone.every((d) => !d), 'la mañana no cuenta como día de fuerza');
+  assert.strictEqual(kb.state.history.length, 0);
+  kb.setRoutine('tarde');
+  assert.strictEqual(kb.state.exIdx, 0);
+  assert.strictEqual(kb.list().length, 12);
+  kb.setRoutine('noche');
+  kb.openHF(); run('done', 200000);
+  assert.strictEqual(kb.list().length, 4);
+  kb.reset();
+  assert.strictEqual(kb.state.setsDone['noche:belly_breath'], undefined);
+  assert.strictEqual(kb.state.setsDone['manana:warmup_shoulders'], 1, 'borró otra rutina');
+});
+
+check('respiración abdominal: inhala mientras se infla', () => {
+  const { kb } = boot();
+  const ex = kb.ALL.find((e) => e.id === 'belly_breath');
+  assert.strictEqual(kb.breathAt(ex, 0.2 * ex.cycleSec).cls, 'inhale');
+  assert.strictEqual(kb.breathAt(ex, 0.8 * ex.cycleSec).cls, 'exhale');
 });
 
 check('el Service Worker precachea archivos que existen, incluido el motor 3D', () => {

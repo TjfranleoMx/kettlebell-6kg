@@ -162,8 +162,13 @@
     .home-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .home-head small { display: block; color: var(--muted); font-size: 0.82rem; }
     .home-head strong { font-size: 0.95rem; }
-    .home-title { font-size: clamp(1.9rem, 9vw, 2.4rem); line-height: 1.06; letter-spacing: -0.02em; margin: 18px 0 0; }
-    .ring-box { position: relative; width: min(52vw, 220px); margin: 14px auto 10px; flex-shrink: 0; }
+    .routine-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; flex-shrink: 0; }
+    .routine-tab { min-height: 52px; border-radius: 18px; background: var(--bg-elev); border: 1.5px solid var(--border); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .routine-tab small { color: var(--muted); font-size: 0.76rem; }
+    .routine-tab.done small { color: var(--ok); font-weight: 700; }
+    .routine-tab.active { border-color: var(--accent); background: var(--accent-soft); }
+    .home-title { font-size: clamp(1.6rem, 7.5vw, 2.1rem); line-height: 1.08; letter-spacing: -0.02em; margin: 16px 0 0; text-wrap: balance; }
+    .ring-box { position: relative; width: min(46vw, 190px); margin: 12px auto 8px; flex-shrink: 0; }
     .ring-box svg { display: block; width: 100%; transform: rotate(-90deg); }
     .ring-box circle { fill: none; stroke-width: 13; stroke-linecap: round; stroke: var(--bg-soft); }
     .ring-box circle.d { stroke: var(--accent); }
@@ -485,13 +490,14 @@
     <div class="home-head">
       <div>
         <strong id="homeDate">Hoy</strong>
-        <small id="statusSub">Guía 3D · 12 ejercicios</small>
+        <small id="statusSub">Guía 3D · de pie</small>
       </div>
       <div style="display:flex;gap:8px;">
         <button class="icon-btn" id="btnPlan" aria-label="Mi plan"><svg class="ico"><use href="#i-plan"/></svg></button>
         <button class="icon-btn" id="btnGuide" aria-label="Guía segura"><svg class="ico"><use href="#i-guide"/></svg></button>
       </div>
     </div>
+    <div class="routine-tabs" id="routineTabs" role="group" aria-label="Rutina"></div>
     <h1 class="home-title" id="homeTitle">Tu sesión de hoy</h1>
     <div class="ring-box">
       <svg viewBox="0 0 178 178" id="homeRing" aria-hidden="true"></svg>
@@ -587,7 +593,7 @@
       <button class="icon-btn" data-home aria-label="Volver al inicio"><svg class="ico"><use href="#i-back"/></svg></button>
       <h2>Mi plan</h2>
     </div>
-    <p class="section-p">Elige tu etapa. Las series, repeticiones y descansos de los 12 ejercicios se ajustan solos y se guardan en tu Motorola.</p>
+    <p class="section-p">Elige tu etapa. Las series, repeticiones y descansos de todos los ejercicios se ajustan solos y se guardan en tu Motorola.</p>
     <div class="phase-grid" id="phaseGrid">
       <button class="phase-btn active" data-phase="0"><strong>Semanas 1–2 · Base</strong><span>Aprender postura y activar sin fatigar rodillas</span></button>
       <button class="phase-btn" data-phase="1"><strong>Semanas 3–4 · Firmeza</strong><span>Más repeticiones y descansos más cortos</span></button>
@@ -595,7 +601,7 @@
     </div>
     <div class="divider-block">
       <h3>Calendario semanal (3–4 días)</h3>
-      <p class="section-p" style="margin-bottom:8px;">Tu día se marca solo al terminar la sesión. También puedes tocarlo.</p>
+      <p class="section-p" style="margin-bottom:8px;">Tu día se marca solo al terminar la rutina de la tarde. También puedes tocarlo.</p>
       <div class="week-row" id="weekRow"></div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
         <span id="todayProgressTxt" style="font-weight:700;font-size:0.92rem;">Progreso de hoy: 0%</span>
@@ -681,7 +687,7 @@
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <aside class="drawer-sheet" id="drawerSheet" aria-label="Lista de ejercicios">
     <div class="drawer-head">
-      <span>Los 12 ejercicios de pie</span>
+      <span id="drawerTitle">Ejercicios de pie</span>
       <button class="icon-btn" id="btnCloseDrawer" aria-label="Cerrar"><svg class="ico"><use href="#i-close"/></svg></button>
     </div>
     <div class="drawer-list" id="drawerList"></div>
@@ -712,7 +718,7 @@
     </div>
     <div id="finishBox">
       <div class="finish-check"><svg class="ico"><use href="#i-check"/></svg></div>
-      <h2>¡Sesión completa!</h2>
+      <h2 id="finishTitle">¡Sesión completa!</h2>
       <p id="finishStats"></p>
       <div id="finishWeek"></div>
     </div>
@@ -1065,6 +1071,79 @@
       }
     ];
 
+    // Ejercicios propios de las rutinas de mañana y noche (también de pie, sin pesa)
+    const EXTRA = [
+      {
+        id: 'wall_angels', block: 'MAÑANA', name: 'Ángeles en la pared', target: 'Postura, hombros y espalda alta',
+        tags: [['back', 'Espalda en la pared', 'Espalda arqueada', false], ['hands', 'Sube despacio', 'Manos despegadas', true], ['shoulders', 'Hombros abajo', null, false]],
+        steps: ['Sube los brazos por la pared', 'Arriba, hombros abajo', 'Baja despacio'],
+        prop: 'wall', defaultCam: 'front', timed: false, unilateral: false, cycleSec: 5.0, breathMode: 'open',
+        muscles: { primary: ['shoulders'], core: ['core'] },
+        phases: [{ sets: 1, reps: 8, rest: 15 }, { sets: 1, reps: 10, rest: 15 }, { sets: 2, reps: 10, rest: 15 }],
+        cues: ['Apoya cabeza, espalda y glúteos en la pared, con los pies un poco al frente.',
+          'Empieza con los codos doblados y sube las manos deslizando por la pared.',
+          'Llega solo hasta donde puedas sin separar la espalda.'],
+        avoid: 'Arquear la espalda baja o despegar las manos para llegar más arriba.', errZone: 'lowBack'
+      },
+      {
+        id: 'hip_circles', block: 'MAÑANA', name: 'Círculos de cadera', target: 'Cadera, espalda baja y cintura',
+        tags: [['hip', 'Círculos suaves', 'Demasiado grandes', false], ['chest', 'Torso quieto', 'Torso bamboleando', true], ['feet', 'Pies firmes', null, true]],
+        prop: 'none', defaultCam: 'front', timed: true, unilateral: true, cycleSec: 4.0, breathMode: 'steady',
+        switchStatus: '¡CAMBIA EL SENTIDO!', switchCue: 'Ahora gira hacia el otro lado',
+        muscles: { primary: ['lowBack'], core: ['core'] },
+        phases: [{ sets: 1, reps: 40, rest: 15 }, { sets: 1, reps: 50, rest: 15 }, { sets: 1, reps: 60, rest: 15 }],
+        cues: ['Manos en la cintura, pies al ancho de la cadera y rodillas flojas.',
+          'Dibuja círculos lentos con la cadera sin mover los pies.',
+          'A la mitad cambia el sentido del giro.'],
+        avoid: 'Hacer círculos tan grandes que el torso se bambolee.', errZone: 'lowBack'
+      },
+      {
+        id: 'calf_raises', block: 'MAÑANA', name: 'Talones arriba con silla', target: 'Pantorrillas, tobillos y equilibrio',
+        tags: [['feet', 'Talones arriba', null, true], ['handL', 'Manos de apoyo', null, true], ['back', 'Cuerpo derecho', 'Te cuelgas de la silla', false]],
+        steps: ['Sube sobre las puntas', 'Aguanta arriba', 'Baja los talones lento'], spineLine: true,
+        prop: 'chair_front', defaultCam: 'side', timed: false, unilateral: false, cycleSec: 3.2, breathMode: 'push',
+        muscles: { primary: ['glutes'], core: ['core'] },
+        phases: [{ sets: 1, reps: 12, rest: 20 }, { sets: 2, reps: 12, rest: 20 }, { sets: 2, reps: 15, rest: 20 }],
+        cues: ['Apoya las manos en el respaldo de una silla firme.',
+          'Sube los talones despacio hasta quedar sobre las puntas.',
+          'Baja controlado sin dejarte caer.'],
+        avoid: 'Colgarte de la silla o rebotar al bajar.', errZone: 'lowBack'
+      },
+      {
+        id: 'chest_wall_stretch', block: 'NOCHE', name: 'Estiramiento de pecho en la pared', target: 'Pecho y frente del hombro',
+        tags: [['hands', 'Mano en la pared', 'Mano muy arriba', true], ['chest', 'Gira suave', 'Giras de más', true], ['shoulders', 'Hombro abajo', 'Hombro forzado', false]],
+        prop: 'wall', defaultCam: 'front', timed: true, unilateral: true, cycleSec: 6.4, breathMode: 'steady',
+        switchCue: 'Ahora con el otro brazo',
+        muscles: { primary: ['chest'], core: ['shoulders'] },
+        phases: [{ sets: 1, reps: 60, rest: 10 }, { sets: 1, reps: 60, rest: 10 }, { sets: 1, reps: 70, rest: 10 }],
+        cues: ['Párate de lado a la pared y apoya la palma a la altura del hombro.',
+          'Gira el cuerpo despacio hacia afuera hasta sentir el pecho.',
+          'Respira tranquilo y no rebotes.'],
+        avoid: 'Subir la mano muy arriba o girar hasta sentir dolor en el hombro.', errZone: 'shoulders'
+      },
+      {
+        id: 'belly_breath', block: 'NOCHE', name: 'Respiración abdominal de pie', target: 'Calma, diafragma y abdomen',
+        tags: [['core', 'La panza se infla', 'La panza no se mueve', true], ['chest', 'Pecho quieto', 'Solo sube el pecho', true]],
+        steps: ['Que se infle la panza, no el pecho', 'Sin apretar', 'La panza baja despacio'],
+        prop: 'none', defaultCam: 'side', timed: true, unilateral: false, cycleSec: 8.0, breathMode: 'belly',
+        muscles: { primary: ['core'], core: [] },
+        phases: [{ sets: 1, reps: 80, rest: 10 }, { sets: 1, reps: 96, rest: 10 }, { sets: 1, reps: 96, rest: 10 }],
+        cues: ['Una mano en el pecho y otra en la panza, hombros sueltos.',
+          'Inhala por la nariz dejando que se infle la panza.',
+          'Exhala lento por la boca, más largo de lo que crees.'],
+        avoid: 'Levantar los hombros y respirar solo con el pecho.', errZone: 'chest'
+      }
+    ];
+    const ALL = EXERCISES.concat(EXTRA);
+
+    const ids = (from, to) => EXERCISES.slice(from, to).map((e) => e.id);
+    const ROUTINES = {
+      manana: { name: 'Mañana', done: '¡Mañana completa!', blocks: [['Movilidad', ['warmup_shoulders', 'wall_angels', 'hip_circles']], ['Activar', ['warmup_hinge', 'calf_raises', 'warmup_march']]] },
+      tarde: { name: 'Tarde', done: '¡Sesión completa!', blocks: [['Calentamiento', ids(0, 3)], ['Fuerza', ids(3, 10)], ['Enfriamiento', ids(10, 12)]] },
+      noche: { name: 'Noche', done: '¡A descansar!', blocks: [['Pecho y hombros', ['cool_chest_open', 'chest_wall_stretch']], ['Espalda y calma', ['cool_chair_stretch', 'belly_breath']]] }
+    };
+    let list = EXERCISES; // ejercicios de la rutina elegida
+
     /* ============================================================
        2. PERSISTENT STATE (localStorage)
        ============================================================ */
@@ -1084,7 +1163,8 @@
         musclesOn: true,
         guidesOn: true,
         voice: true,
-        history: []
+        history: [],
+        routine: 'tarde'
       };
       // Mezcla con los valores base: datos guardados por versiones anteriores siguen sirviendo
       try {
@@ -1583,7 +1663,9 @@
       let chairPos = new THREE.Vector3(0, 0, -0.45);
       let chairYaw = 0;
       let showWall = false;
-      let wallZ = 0.70;
+      let wallZ = 0.70, wallX = 0, wallYaw = 0;
+      let footPitch = 0;         // talones levantados
+      let belly = 0, puff = 0;   // panza o pecho inflados
 
       if (ex.id === 'warmup_shoulders') {
         const ang = u * Math.PI * 2;
@@ -1765,10 +1847,61 @@
         handR.set( 0.18, 0.91, 0.37);
       }
 
+      else if (ex.id === 'wall_angels') {
+        showWall = true; wallZ = -0.17;
+        const x = 0.42 - 0.17 * w, y = 1.55 + 0.30 * w;
+        const z = err ? -0.11 + 0.2 * w : -0.11;
+        handL.set(-x, y, z);
+        handR.set( x, y, z);
+        elbowPoleL.set(-1, -0.7, -0.2);
+        elbowPoleR.set( 1, -0.7, -0.2);
+        if (err) { corePitch = -0.24 * w; pelZ = 0.05 * w; }
+      }
+      else if (ex.id === 'hip_circles') {
+        const th = u * Math.PI * 2, size = err ? 1.9 : 1;
+        pelX = Math.sin(th) * 0.075 * size;
+        pelZ = Math.cos(th) * 0.055 * size;
+        pelY = 0.875;
+        torsoRoll = pelX * (err ? 2.4 : 0.9);
+        corePitch = -pelZ * (err ? 2.6 : 1.0);
+        handL.set(pelX - 0.19, pelY + 0.11, pelZ);
+        handR.set(pelX + 0.19, pelY + 0.11, pelZ);
+        elbowPoleL.set(-1, 0, -0.5);
+        elbowPoleR.set( 1, 0, -0.5);
+      }
+      else if (ex.id === 'calf_raises') {
+        showChair = true;
+        chairPos.set(0, 0, 0.44); chairYaw = 0; // respaldo en z = 0.24
+        footPitch = 0.38 * w;
+        pelY = 0.87 + 0.045 * w;
+        pelPitch = err ? 0.42 : 0.18;
+        headPitch = err ? -0.2 : -0.1;
+        footL.set(-0.12, 0, 0);
+        footR.set( 0.12, 0, 0);
+        handL.set(-0.18, 0.915, 0.24);
+        handR.set( 0.18, 0.915, 0.24);
+      }
+      else if (ex.id === 'chest_wall_stretch') {
+        showWall = true; wallX = 0.66; wallZ = -0.05; wallYaw = Math.PI / 2;
+        torsoYaw = (err ? -0.7 : -0.45) * (0.7 + 0.3 * w);
+        handR.set(0.61, err ? 1.60 : 1.40, -0.06);
+        handL.set(-0.2, 0.99, 0.05);
+        elbowPoleR.set(0.3, -1, -0.4);
+      }
+      else if (ex.id === 'belly_breath') {
+        belly = err ? 0 : w;
+        puff = err ? w : 0;
+        handL.set(-0.03, pelY + 0.42 + puff * 0.04, 0.15 + puff * 0.03);
+        handR.set( 0.03, pelY + 0.17, 0.14 + belly * 0.09);
+        elbowPoleL.set(-1, -0.6, -0.2);
+        elbowPoleR.set( 1, -0.6, -0.2);
+      }
+
       return {
         pelX, pelY, pelZ, pelPitch, corePitch, chestPitch, torsoYaw, torsoRoll, headPitch,
         footL, footR, handL, handR, elbowPoleL, elbowPoleR, kneePoleL, kneePoleR,
-        showKB, grip, kbPos, kbRot, showChair, chairPos, chairYaw, showWall, wallZ
+        showKB, grip, kbPos, kbRot, showChair, chairPos, chairYaw, showWall, wallZ, wallX, wallYaw,
+        footPitch, belly, puff
       };
     }
 
@@ -1811,8 +1944,10 @@
       });
       kbPos.add(pull);
 
-      const ankleL = t.footL.clone().add(V(0, 0.065, -0.01));
-      const ankleR = t.footR.clone().add(V(0, 0.065, -0.01));
+      const cosF = Math.cos(t.footPitch), sinF = Math.sin(t.footPitch);
+      const heel = V(0, 0.065 * cosF + 0.16 * sinF, 0.065 * sinF - 0.01 * cosF + 0.15 * (1 - cosF));
+      const ankleL = t.footL.clone().add(heel);
+      const ankleR = t.footR.clone().add(heel);
       const kneeL = solveIK2Bone(hipL, ankleL, L.thigh, L.shin, t.kneePoleL);
       const kneeR = solveIK2Bone(hipR, ankleR, L.thigh, L.shin, t.kneePoleR);
       const elbowL = solveIK2Bone(shL, handL, L.upperArm, L.forearm, t.elbowPoleL);
@@ -1847,9 +1982,12 @@
       const M = at(core, 0.11).addScaledVector(backDir, hump);
       const Ch = at(chest, 0).addScaledVector(backDir, hump * 0.7);
       const Sh = at(chest, 0.19);
+      W.addScaledVector(backDir, -0.05 * t.belly);
+      M.addScaledVector(backDir, -0.032 * t.belly);
+      Ch.addScaledVector(backDir, -0.022 * t.puff);
       const lateral = (o) => V(1, 0, 0).applyQuaternion(o.getWorldQuaternion(new THREE.Quaternion()));
       tubes.torso([at(pelvis, -0.1), at(pelvis, -0.055), P, W, M, Ch, Sh, at(chest, 0.29)],
-        [[0.02, 0.02], [0.14, 0.09], [0.162, 0.112], [0.13, 0.095], [0.146, 0.103], [0.176, 0.118], [0.175, 0.098], [0.045, 0.045]],
+        [[0.02, 0.02], [0.14, 0.09], [0.162, 0.112], [0.13, 0.095 + 0.04 * t.belly], [0.146, 0.103 + 0.026 * t.belly], [0.176, 0.118 + 0.028 * t.puff], [0.175, 0.098 + 0.014 * t.puff], [0.045, 0.045]],
         (s, sn) => tint(s < 2.55 ? PAL.short : PAL.shirt, (zone) => (zone in sameZone || zone === 'shoulders' ? zoneWeight(zone, s, sn) : 0)),
         [lateral(pelvis), lateral(chest)], paintKey);
 
@@ -1866,11 +2004,13 @@
         // Mano: puño (orientado con el asa) o palma abierta
         const hg = hands[i];
         const gripping = grip.includes(k < 0 ? 'L' : 'R');
-        const flatHand = !gripping && (ex.id === 'wall_pushup' || ex.id === 'cool_chest_open');
+        const flatHand = !gripping && (['wall_pushup', 'cool_chest_open', 'wall_angels', 'belly_breath'].includes(ex.id) || (ex.id === 'chest_wall_stretch' && k > 0));
         hg.userData.fist.visible = !flatHand;
         hg.userData.open.visible = flatHand;
         hg.position.copy(hand);
-        if (flatHand && ex.id === 'wall_pushup') hg.quaternion.setFromAxisAngle(V(1, 0, 0), Math.PI);
+        if (flatHand && (ex.id === 'wall_pushup' || ex.id === 'wall_angels')) hg.quaternion.setFromAxisAngle(V(1, 0, 0), Math.PI);
+        else if (flatHand && ex.id === 'chest_wall_stretch') hg.quaternion.setFromAxisAngle(V(0, 1, 0), Math.PI / 2).multiply(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), Math.PI));
+        else if (flatHand && ex.id === 'belly_breath') hg.quaternion.setFromAxisAngle(V(0, 0, 1), -k * Math.PI / 2);
         else {
           hg.quaternion.setFromUnitVectors(V(0, 1, 0), el.clone().sub(hand).normalize());
           if (gripping) hg.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), t.kbRot.y));
@@ -1883,8 +2023,10 @@
           (s) => tint(s < 2.1 ? PAL.short : s < 6.35 ? PAL.skin : PAL.sock,
             (zone) => (zone === 'knees' && s > 2.8 && s < 5.2 ? 1 : 0)), null, paintKey);
       });
-      shoes[0].position.copy(t.footL);
-      shoes[1].position.copy(t.footR);
+      [t.footL, t.footR].forEach((foot, i) => {
+        shoes[i].rotation.x = t.footPitch;
+        shoes[i].position.set(foot.x, foot.y + 0.15 * sinF, foot.z + 0.15 * (1 - cosF));
+      });
 
       props.kettlebell.visible = t.showKB;
       if (t.showKB) {
@@ -1897,7 +2039,10 @@
         props.chair.rotation.y = t.chairYaw;
       }
       props.wall.visible = t.showWall;
-      if (t.showWall) props.wall.position.set(0, 0, t.wallZ);
+      if (t.showWall) {
+        props.wall.position.set(t.wallX, 0, t.wallZ);
+        props.wall.rotation.y = t.wallYaw;
+      }
 
       // Guías
       const backOf = (o) => V(0, 0, -1).applyQuaternion(o.getWorldQuaternion(new THREE.Quaternion()));
@@ -1959,6 +2104,7 @@
     const BREATH_TXT = {
       hinge: [['INHALA al bajar', 'Bajada lenta y controlada'], ['PAUSA breve', 'Aprieta abdomen y glúteos'], ['EXHALA al subir', 'Suelta el aire en el esfuerzo']],
       open:  [['INHALA al abrir', 'Abre el pecho sin prisa'], ['PAUSA breve', 'Siente el estiramiento'], ['EXHALA al cerrar', 'Suelta los brazos al frente']],
+      belly: [['INHALA por la nariz', 'Que se infle la panza'], ['PAUSA suave', 'Sin apretar'], ['EXHALA por la boca', 'La panza baja despacio']],
       push:  [['EXHALA en el esfuerzo', 'Empuja o jala con control'], ['PAUSA breve', 'Siente el músculo apretado'], ['INHALA al regresar', 'Vuelve despacio al inicio']]
     };
     function breathAt(ex, sec) {
@@ -2057,7 +2203,7 @@
       // En serie, el atleta va al mismo paso que la cuenta y la voz
       if (hf.active && hf.stage === 'work') {
         animPhase = hfClock() * speedMult;
-        paintPulse(breathAt(EXERCISES[state.exIdx], animPhase));
+        paintPulse(breathAt(list[state.exIdx], animPhase));
       }
       else if (hf.active ? !hf.paused : isPlaying) animPhase += dt * speedMult;
       if (!hf.active && view !== 'train') return;
@@ -2154,12 +2300,25 @@
     const $ = (id) => document.getElementById(id);
     const icon = (name) => `<svg class="ico"><use href="#i-${name}"/></svg>`;
     const getRx = (ex) => ex.phases[state.phase] || ex.phases[0];
-    const isDone = (ex) => (state.setsDone[ex.id] || 0) >= getRx(ex).sets;
-    const firstPending = () => EXERCISES.findIndex((ex) => !isDone(ex));
+    // La tarde guarda con el nombre de siempre; mañana y noche llevan prefijo (comparten ejercicios)
+    const setKey = (ex) => (state.routine === 'tarde' ? ex.id : `${state.routine}:${ex.id}`);
+    const listOf = (r) => ROUTINES[r].blocks.flatMap(([, ids]) => ids.map((id) => ALL.find((e) => e.id === id)));
+    const blockOf = (ex) => ROUTINES[state.routine].blocks.find(([, ids]) => ids.includes(ex.id))[0];
+    const autoRoutine = (d = new Date()) => (d.getHours() < 12 ? 'manana' : (d.getHours() < 19 ? 'tarde' : 'noche'));
+    function setRoutine(r) {
+      state.routine = r;
+      list = listOf(r);
+      state.exIdx = Math.max(0, list.findIndex((ex) => !isDone(ex)));
+      saveState();
+      applyExerciseVisuals();
+      renderPlanTab();
+    }
+    const isDone = (ex) => (state.setsDone[setKey(ex)] || 0) >= getRx(ex).sets;
+    const firstPending = () => list.findIndex((ex) => !isDone(ex));
     function nextPending(from) {
-      for (let k = 1; k <= EXERCISES.length; k++) {
-        const i = (from + k) % EXERCISES.length;
-        if (!isDone(EXERCISES[i])) return i;
+      for (let k = 1; k <= list.length; k++) {
+        const i = (from + k) % list.length;
+        if (!isDone(list[i])) return i;
       }
       return -1;
     }
@@ -2169,6 +2328,7 @@
     function completeSession() {
       if (firstPending() !== -1) return false;
       rollDates();
+      if (state.routine !== 'tarde') return true;
       state.daysDone[weekIdx()] = true;
       if (!state.history.includes(state.day)) state.history.push(state.day);
       saveState();
@@ -2177,52 +2337,74 @@
 
     function minutesLeft() {
       let secs = 0;
-      EXERCISES.forEach((ex) => {
+      list.forEach((ex) => {
         const rx = getRx(ex);
-        const left = Math.max(0, rx.sets - (state.setsDone[ex.id] || 0));
+        const left = Math.max(0, rx.sets - (state.setsDone[setKey(ex)] || 0));
         const work = ex.timed ? rx.reps : rx.reps * ex.cycleSec * (ex.unilateral ? 2 : 1);
         secs += left * (5 + work + (ex.unilateral ? 4 : 0) + rx.rest);
       });
       return Math.ceil(secs / 60);
     }
 
-    const BLOCKS = [['CALENTAMIENTO', 'Calentamiento'], ['PRINCIPAL', 'Fuerza'], ['ENFRIAMIENTO', 'Enfriamiento']];
     const PHASE_NAMES = ['Semanas 1–2', 'Semanas 3–4', 'Semanas 5–6'];
+    const TITLES = { manana: 'Despierta el cuerpo', tarde: 'Fuerza con la pesa', noche: 'Estira y relaja' };
+
+    function minutesOf(r) {
+      const previous = [state.routine, list];
+      state.routine = r;
+      list = listOf(r);
+      const out = { left: minutesLeft(), done: list.every(isDone) };
+      [state.routine, list] = previous;
+      return out;
+    }
 
     function renderHome() {
-      const total = EXERCISES.length;
-      const done = EXERCISES.filter(isDone).length;
+      const total = list.length;
+      const done = list.filter(isDone).length;
       const pending = firstPending();
+      const today = weekIdx();
+      const restDay = !TRAIN_DAY_IDX.includes(today);
       const day = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'][new Date().getDay()];
       $('homeDate').textContent = `${day} · ${PHASE_NAMES[state.phase]}`;
-      $('homeTitle').textContent = pending === -1 ? '¡Listo por hoy!' : 'Tu sesión de hoy';
+
+      $('routineTabs').innerHTML = Object.entries(ROUTINES).map(([key, r]) => {
+        const info = minutesOf(key);
+        const sub = info.done ? 'lista' : (key === 'tarde' && restDay ? 'descanso' : `${info.left} min`);
+        return `<button class="routine-tab ${key === state.routine ? 'active' : ''} ${info.done ? 'done' : ''}" data-r="${key}" aria-pressed="${key === state.routine}"><strong>${r.name}</strong><small>${sub}</small></button>`;
+      }).join('');
+      $('routineTabs').querySelectorAll('.routine-tab').forEach((b) => b.addEventListener('click', () => setRoutine(b.dataset.r)));
+
+      $('homeTitle').textContent = pending === -1
+        ? '¡Listo!'
+        : (state.routine === 'tarde' && restDay ? 'Hoy descansa la pesa' : TITLES[state.routine]);
       $('homeCount').textContent = `${done}/${total}`;
       $('homeTime').textContent = pending === -1 ? 'completa' : `unos ${minutesLeft()} min`;
       const C = 2 * Math.PI * 78;
-      $('homeRing').innerHTML = EXERCISES.map((ex, i) =>
+      $('homeRing').innerHTML = list.map((ex, i) =>
         `<circle cx="89" cy="89" r="78" class="${isDone(ex) ? 'd' : ''}" stroke-dasharray="${(C / total - 18).toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-i * C / total).toFixed(1)}"/>`
       ).join('');
 
-      $('homeBlocks').innerHTML = BLOCKS.map(([key, label]) => {
-        const list = EXERCISES.filter((ex) => ex.block.startsWith(key));
-        const left = list.filter((ex) => !isDone(ex));
-        const current = pending !== -1 && EXERCISES[pending].block.startsWith(key);
-        const sub = !left.length ? `${list.length} ejercicios, listo` : (current ? `Sigue: ${left[0].name}` : `${list.length} ejercicios`);
+      $('homeBlocks').innerHTML = ROUTINES[state.routine].blocks.map(([label, ids]) => {
+        const items = list.filter((ex) => ids.includes(ex.id));
+        const left = items.filter((ex) => !isDone(ex));
+        const current = pending !== -1 && ids.includes(list[pending].id);
+        const sub = !left.length ? `${items.length} ejercicios, listo` : (current ? `Sigue: ${left[0].name}` : `${items.length} ejercicios`);
         const dot = !left.length ? 'done' : (current ? 'now' : '');
-        const first = EXERCISES.indexOf(left[0] || list[0]);
+        const first = list.indexOf(left[0] || items[0]);
         return `<button class="block-row" data-idx="${first}"><span class="block-dot ${dot}">${left.length ? '' : icon('check')}</span><span>${label}<small>${sub}</small></span></button>`;
       }).join('');
       $('homeBlocks').querySelectorAll('.block-row').forEach((b) => b.addEventListener('click', () => startAt(Number(b.dataset.idx))));
 
       const days = state.daysDone.filter(Boolean).length;
-      $('homeWeek').textContent = `Esta semana: ${days} ${days === 1 ? 'día' : 'días'} entrenados`;
-      $('btnReset').style.display = Object.values(state.setsDone).some(Boolean) ? '' : 'none';
-      $('btnStart').textContent = pending === -1 ? 'Repasar ejercicios' : (done || Object.keys(state.setsDone).length ? 'Continuar' : 'Empezar');
+      $('homeWeek').textContent = `Esta semana: ${days} ${days === 1 ? 'día' : 'días'} de fuerza`;
+      $('btnReset').style.display = list.some((ex) => state.setsDone[setKey(ex)]) ? '' : 'none';
+      $('btnStart').textContent = pending === -1 ? 'Repasar ejercicios' : (list.some((ex) => state.setsDone[setKey(ex)]) ? 'Continuar' : 'Empezar');
     }
 
-    function resetToday() {
+    function resetToday(everything) {
       rollDates();
-      state.setsDone = {};
+      if (everything) state.setsDone = {};
+      else list.forEach((ex) => delete state.setsDone[setKey(ex)]);
       saveState();
       goToExercise(0);
       renderPlanTab();
@@ -2289,12 +2471,12 @@
     let sheetOpen = false;
 
     function applyExerciseVisuals() {
-      const ex = EXERCISES[state.exIdx];
+      const ex = list[state.exIdx];
       const rx = getRx(ex);
-      const doneCount = state.setsDone[ex.id] || 0;
+      const doneCount = state.setsDone[setKey(ex)] || 0;
       const reps = ex.timed ? `${rx.reps} s` : `${rx.reps}`;
 
-      $('exBlockBadge').textContent = `${state.exIdx + 1} de ${EXERCISES.length} · ${ex.block.split('·')[0].trim()}`;
+      $('exBlockBadge').textContent = `${state.exIdx + 1} de ${list.length} · ${blockOf(ex)}`;
       $('exTitle').textContent = ex.name;
       $('exTarget').textContent = ex.target;
       $('rxSets').textContent = rx.sets;
@@ -2305,7 +2487,7 @@
       $('btnHandsFree').textContent = isDone(ex) ? 'Repetir serie' : `Empezar serie ${doneCount + 1}`;
       $('cuesList').innerHTML = ex.cues.map((c, i) => `<li><span class="cue-num">${i + 1}</span><span>${c}</span></li>`).join('');
       $('avoidText').textContent = ex.avoid;
-      $('segBar').innerHTML = EXERCISES.map((e, i) => `<i class="${i === state.exIdx ? 'c' : (isDone(e) ? 'd' : '')}"></i>`).join('');
+      $('segBar').innerHTML = list.map((e, i) => `<i class="${i === state.exIdx ? 'c' : (isDone(e) ? 'd' : '')}"></i>`).join('');
 
       const dotsEl = $('setDots');
       dotsEl.innerHTML = '';
@@ -2315,7 +2497,7 @@
         b.textContent = i <= doneCount ? '✓' : i;
         b.addEventListener('click', () => {
           rollDates();
-          state.setsDone[ex.id] = (doneCount === i) ? i - 1 : i;
+          state.setsDone[setKey(ex)] = (doneCount === i) ? i - 1 : i;
           saveState();
           vibrate(25);
           playChime(659.25, 0.14, 0.12);
@@ -2349,23 +2531,24 @@
     }
 
     function renderDrawer() {
-      const list = $('drawerList');
+      const box = $('drawerList');
+      $('drawerTitle').textContent = `${ROUTINES[state.routine].name}: ${list.length} ejercicios`;
       let lastBlock = '';
       let html = '';
-      EXERCISES.forEach((ex, idx) => {
-        const bGroup = BLOCKS.find(([key]) => ex.block.startsWith(key))[1];
+      list.forEach((ex, idx) => {
+        const bGroup = blockOf(ex);
         if (bGroup !== lastBlock) {
           html += `<div class="drawer-group-lbl">${bGroup}</div>`;
           lastBlock = bGroup;
         }
-        const mark = isDone(ex) ? icon('check') : `${state.setsDone[ex.id] || 0}/${getRx(ex).sets}`;
+        const mark = isDone(ex) ? icon('check') : `${state.setsDone[setKey(ex)] || 0}/${getRx(ex).sets}`;
         html += `<button class="drawer-item ${idx === state.exIdx ? 'active' : ''}" data-idx="${idx}">
           <div>${idx + 1}. ${ex.name}<small>${ex.target}</small></div>
           <span class="mark">${mark}</span>
         </button>`;
       });
-      list.innerHTML = html;
-      list.querySelectorAll('.drawer-item').forEach((btn) => {
+      box.innerHTML = html;
+      box.querySelectorAll('.drawer-item').forEach((btn) => {
         btn.addEventListener('click', () => {
           goToExercise(Number(btn.dataset.idx));
           dismissLayers();
@@ -2479,13 +2662,13 @@
       wall: 'Una pared libre, sin pesa'
     };
     // Lo que se ve en 3D: en el descanso, el ejercicio que viene
-    const shownExercise = () => EXERCISES[hf.active && hf.stage === 'rest' ? hf.next : state.exIdx];
+    const shownExercise = () => list[hf.active && hf.stage === 'rest' ? hf.next : state.exIdx];
 
     // Descanso: qué sigue, qué preparar y cómo se hace (pantalla y voz)
     function showNext(ex, rx, doneSets) {
       const same = doneSets < rx.sets;
       hf.next = same ? state.exIdx : nextPending(state.exIdx);
-      const next = EXERCISES[hf.next];
+      const next = list[hf.next];
       // Cambiar de ejercicio pide tiempo para verlo y acomodarse
       hf.dur = same ? rx.rest : Math.max(rx.rest, 20);
       $('hfNextName').textContent = same ? `Otra serie de ${next.name}` : `Sigue: ${next.name}`;
@@ -2511,14 +2694,14 @@
       hf.stage = stage;
       $('hfOverlay').setAttribute('data-stage', stage);
       $('hfBtnAction').textContent = stage === 'done' ? 'Volver al inicio' : (hf.paused ? 'Reanudar' : 'Pausar');
-      const firstSide = EXERCISES[state.exIdx].unilateral && hf.half === 1;
+      const firstSide = list[state.exIdx].unilateral && hf.half === 1;
       $('hfBtnSkip').textContent = { prep: 'Empezar ya', work: firstSide ? 'Cambiar de lado' : 'Terminar serie', switch: 'Ya cambié', rest: 'Saltar descanso', done: '' }[stage];
     }
 
     function hfEnter(stage) {
-      const ex = EXERCISES[state.exIdx];
+      const ex = list[state.exIdx];
       const rx = getRx(ex);
-      const doneSets = state.setsDone[ex.id] || 0;
+      const doneSets = state.setsDone[setKey(ex)] || 0;
       if (stage === 'prep') hf.half = 1;
       setStage(stage);
       hf.t = 0;
@@ -2537,7 +2720,7 @@
         else if (!ex.unilateral) hf.dur = rx.reps;
         else hf.dur = hf.half === 1 ? Math.ceil(rx.reps / 2) : Math.floor(rx.reps / 2);
       } else {
-        say('Sesión completa. ¡Muy bien!');
+        say(`${ROUTINES[state.routine].done} Muy bien.`);
       }
       $('hfExName').textContent = ex.name;
       $('hfSeries').textContent = stage === 'rest'
@@ -2593,14 +2776,18 @@
     function showFinish() {
       openLayer();
       const week = state.daysDone.filter(Boolean).length;
-      $('finishStats').textContent = `Esta semana llevas ${week} ${week === 1 ? 'día' : 'días'}. En total, ${state.history.length}.`;
-      $('finishWeek').innerHTML = DAYS_LABELS.map((d, i) => `<span class="${state.daysDone[i] ? 'd' : ''}">${d[0]}</span>`).join('');
+      const strength = state.routine === 'tarde';
+      $('finishTitle').textContent = ROUTINES[state.routine].done;
+      $('finishStats').textContent = strength
+        ? `Esta semana llevas ${week} ${week === 1 ? 'día' : 'días'}. En total, ${state.history.length}.`
+        : (state.routine === 'manana' ? 'Buen comienzo del día.' : 'Que descanses.');
+      $('finishWeek').innerHTML = strength ? DAYS_LABELS.map((d, i) => `<span class="${state.daysDone[i] ? 'd' : ''}">${d[0]}</span>`).join('') : '';
       setStage('done');
       $('hfOverlay').classList.add('open');
     }
 
     function goToExercise(idx) {
-      state.exIdx = (idx + EXERCISES.length) % EXERCISES.length;
+      state.exIdx = (idx + list.length) % list.length;
       showErrorMode = false;
       syncErrorButtons();
       saveState();
@@ -2612,13 +2799,13 @@
       clearInterval(hf.timer);
       moveStage(false);
       releaseWakeLock();
-      say('Sesión completa. ¡Muy bien!');
+      say(`${ROUTINES[state.routine].done} Muy bien.`);
       showFinish();
     }
 
     function hfTick(dt) {
       if (!hf.active || hf.paused) return;
-      const ex = EXERCISES[state.exIdx];
+      const ex = list[state.exIdx];
       hf.t += dt;
 
       if (hf.t < hf.dur - 1e-6) {
@@ -2671,10 +2858,10 @@
     }
 
     function finishWorkSet() {
-      const ex = EXERCISES[state.exIdx];
+      const ex = list[state.exIdx];
       const rx = getRx(ex);
       rollDates();
-      state.setsDone[ex.id] = Math.min(rx.sets, (state.setsDone[ex.id] || 0) + 1);
+      state.setsDone[setKey(ex)] = Math.min(rx.sets, (state.setsDone[setKey(ex)] || 0) + 1);
       saveState();
       applyExerciseVisuals();
       const finished = completeSession();
@@ -2699,7 +2886,7 @@
 
     function renderHF() {
       if (hf.stage === 'done') return;
-      const ex = EXERCISES[state.exIdx];
+      const ex = list[state.exIdx];
       const rx = getRx(ex);
       const st = $('hfStatus');
       const num = $('hfBigNum');
@@ -2778,7 +2965,7 @@
 
     function updateOnlineStatus() {
       const sub = document.getElementById('statusSub');
-      sub.textContent = navigator.onLine ? 'Guía 3D · 12 ejercicios' : 'Modo sin Wi-Fi · Activo';
+      sub.textContent = navigator.onLine ? 'Guía 3D · de pie' : 'Modo sin Wi-Fi · Activo';
     }
     window.addEventListener('online', updateOnlineStatus);
     window.addEventListener('offline', updateOnlineStatus);
@@ -2930,7 +3117,7 @@
       });
     });
 
-    document.getElementById('btnResetToday').addEventListener('click', resetToday);
+    document.getElementById('btnResetToday').addEventListener('click', () => resetToday(true));
 
     document.querySelectorAll('#readyChecklist input').forEach(inp => {
       inp.addEventListener('change', () => {
@@ -2943,7 +3130,12 @@
     document.addEventListener('visibilitychange', () => {
       pageVisible = !document.hidden;
       if (pageVisible && hf.active) requestWakeLock();
-      if (pageVisible && rollDates()) { applyExerciseVisuals(); renderPlanTab(); }
+      if (pageVisible) {
+        const fresh = rollDates();
+        // Al volver a otra hora del día, se propone la rutina que toca
+        if (view === 'home' && !hf.active && (fresh || autoRoutine() !== lastAuto)) setRoutine(lastAuto = autoRoutine());
+        else if (fresh) { applyExerciseVisuals(); renderPlanTab(); }
+      }
       if (!pageVisible) hush();
     });
 
@@ -2962,8 +3154,8 @@
     document.getElementById('btnGuides').setAttribute('aria-pressed', state.guidesOn);
     applyTheme();
     updateOnlineStatus();
-    renderPlanTab();
-    applyExerciseVisuals();
+    let lastAuto = autoRoutine();
+    setRoutine(lastAuto);
     showView('home');
     init3D();
   })();
