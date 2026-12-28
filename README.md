@@ -1,0 +1,23 @@
+# Kettlebell 6 kg · Guía 3D De Pie (App Android / GitHub Pages)
+
+Aplicación web instalable (PWA) con animación 3D interactiva 360°, 12 ejercicios 100% de pie pensados para cuidar las rodillas, respiración sincronizada y Modo Manos Libres. Optimizada para Android (incluyendo pantallas curvas pOLED 20:9 como el Motorola Edge 60 Fusion).
+
+## Cómo publicarla en GitHub Pages
+1. Crea un repositorio público nuevo en GitHub (por ejemplo `kettlebell-6kg`).
+2. Sube **todos los archivos** de esta carpeta directamente a la raíz del repositorio (`index.html`, `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` y la carpeta `vendor/`).
+3. Ve a **Settings → Pages**.
+4. En **Build and deployment → Branch**, selecciona `main` y carpeta `/ (root)`, y pulsa **Save**.
+5. Espera 1 a 2 minutos y abre tu enlace `https://TU-USUARIO.github.io/kettlebell-6kg/` en **Chrome** en tu Motorola.
+6. Toca **Instalar App** (o menú `⋮` → *Agregar a la pantalla principal* → *Instalar*).
+
+## Guía por voz
+Usa la voz en español que ya tiene tu teléfono. Si no habla sin internet: Ajustes de Android → *Salida de texto a voz* → instala **Español (México)**. Se enciende o apaga con el botón **Voz**.
+
+## Modo sin Wi-Fi
+El motor 3D (`vendor/three.min.js`) viene incluido. Abre la app **una sola vez con internet** y queda guardada completa; después funciona en **Modo Avión**.
+
+## Cómo publicar un cambio
+1. Sube el número de versión de `CACHE_NAME` en `sw.js` (por ejemplo `v1.1.0` → `v1.2.0`). **Sin esto el celular sigue mostrando la versión anterior.**
+2. Ejecuta `node tests/check.js`; debe terminar en "Todo en orden".
+3. Sube los archivos al repositorio.
+4. Al abrir la app con internet aparece **"Actualizar"** (o se aplica sola la próxima vez que la cierres del todo y la abras). Tu progreso se conserva.

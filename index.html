@@ -1,0 +1,2847 @@
+<!DOCTYPE html>
+<html lang="es-MX" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090B10" id="metaThemeColor" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Kettlebell 6 kg · Guía 3D De Pie</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #0F0E17;
+      --bg-elev: #1A1828;
+      --bg-soft: #282540;
+      --border: rgba(255,255,255,0.09);
+      --text: #F8F5FF;
+      --muted: #ADA8C2;
+      --accent: #FF6B1A;
+      --accent-soft: rgba(255,107,26,0.18);
+      --on-accent: #1C0A00;
+      --teal: #00E5C3;
+      --teal-soft: rgba(0,229,195,0.16);
+      --ok: #B8F23D;
+      --on-ok: #16240A;
+      --danger: #FF3B5C;
+      --danger-soft: rgba(255,59,92,0.18);
+      --safe-side: max(18px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+      --safe-top: max(12px, env(safe-area-inset-top, 0px));
+      --safe-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+      --peek: calc(196px + var(--safe-bottom));
+      --ease: cubic-bezier(.22,1,.36,1);
+    }
+    [data-theme="light"] {
+      --bg: #FBF7F2;
+      --bg-elev: #FFFFFF;
+      --bg-soft: #EFE9F8;
+      --border: rgba(23,19,31,0.11);
+      --text: #17131F;
+      --muted: #5B546C;
+      --accent: #F25C05;
+      --accent-soft: rgba(242,92,5,0.12);
+      --teal: #00796B;
+      --teal-soft: rgba(0,121,107,0.12);
+      --ok: #4E8A00;
+      --on-ok: #FFFFFF;
+      --danger: #D6143A;
+      --danger-soft: rgba(214,20,58,0.11);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+      touch-action: manipulation;
+    }
+    button:focus-visible, input:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+    .ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+    /* ---------- Vistas ---------- */
+    .view {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      visibility: hidden;
+      opacity: 0;
+      transform: translateX(28px);
+      transition: transform .4s var(--ease), opacity .25s, visibility 0s .4s;
+    }
+    .view.active { visibility: visible; opacity: 1; transform: none; transition: transform .4s var(--ease), opacity .25s; }
+    .view.scroll {
+      overflow-y: auto;
+      padding: var(--safe-top) var(--safe-side) var(--safe-bottom);
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform .12s;
+    }
+    .icon-btn:active, .btn-main:active, .chip:active { transform: scale(0.95); }
+    .btn-main {
+      min-height: 56px;
+      border-radius: 999px;
+      padding: 0 20px;
+      background: var(--accent);
+      color: var(--on-accent);
+      font-size: 1.08rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform .12s;
+    }
+    .btn-soft {
+      min-height: 44px;
+      border-radius: 999px;
+      padding: 0 16px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .page-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .page-head h2 { margin: 0; font-size: 1.35rem; }
+
+    .sys-banner {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 120;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: var(--safe-top) var(--safe-side) 10px;
+      background: var(--accent);
+      color: var(--on-accent);
+      font-weight: 600;
+    }
+    .sys-banner.show { display: flex; }
+    .sys-banner button { background: #fff; color: #17131F; min-height: 40px; padding: 0 16px; border-radius: 999px; font-weight: 700; }
+
+    /* ---------- Inicio ---------- */
+    .home-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .home-head small { display: block; color: var(--muted); font-size: 0.82rem; }
+    .home-head strong { font-size: 0.95rem; }
+    .home-title { font-size: clamp(1.9rem, 9vw, 2.4rem); line-height: 1.06; letter-spacing: -0.02em; margin: 18px 0 0; }
+    .ring-box { position: relative; width: min(52vw, 220px); margin: 14px auto 10px; flex-shrink: 0; }
+    .ring-box svg { display: block; width: 100%; transform: rotate(-90deg); }
+    .ring-box circle { fill: none; stroke-width: 13; stroke-linecap: round; stroke: var(--bg-soft); }
+    .ring-box circle.d { stroke: var(--accent); }
+    .ring-txt { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .ring-txt b { font-size: 2.6rem; line-height: 1; font-variant-numeric: tabular-nums; }
+    .ring-txt span { color: var(--muted); font-size: 0.8rem; margin-top: 4px; }
+    .block-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+      padding: 12px 0;
+      border-top: 1px solid var(--border);
+    }
+    .block-row small { display: block; color: var(--muted); font-size: 0.82rem; }
+    .block-dot { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--bg-soft); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .block-dot.now { border-color: var(--accent); }
+    .block-dot.done { border-color: var(--ok); background: var(--ok); color: var(--on-ok); }
+    .home-foot { margin-top: auto; padding-top: 10px; display: flex; flex-direction: column; gap: 10px; }
+    .home-foot .btn-main { width: 100%; }
+    .week-line { text-align: center; color: var(--muted); font-size: 0.84rem; }
+    .toggles { display: flex; gap: 8px; justify-content: center; }
+    .toggles .btn-soft { flex: 1; padding: 0 6px; }
+    .toggles .off { color: var(--muted); opacity: 0.7; }
+
+    /* ---------- Ejercicio ---------- */
+    .train-head { padding: var(--safe-top) var(--safe-side) 6px; }
+    .seg-bar { display: flex; gap: 3px; margin-bottom: 8px; }
+    .seg-bar i { flex: 1; height: 4px; border-radius: 2px; background: var(--bg-soft); }
+    .seg-bar i.d { background: var(--ok); }
+    .seg-bar i.c { background: var(--accent); }
+    .train-row { display: flex; align-items: center; gap: 10px; }
+    .train-name { flex: 1; min-width: 0; text-align: center; }
+    .train-name .ex-badge { display: block; font-size: 0.75rem; font-weight: 700; color: var(--accent); }
+    .train-name h1 { margin: 0; font-size: 1rem; line-height: 1.15; text-wrap: balance; }
+    .train-name div { color: var(--muted); font-size: 0.76rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .stage-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      background: radial-gradient(115% 85% at 50% 22%, #453675 0%, #1D1933 55%, var(--bg) 100%);
+    }
+    [data-theme="light"] .stage-wrap { background: radial-gradient(115% 85% at 50% 22%, #FFFFFF 0%, #E6DCF8 70%, var(--bg) 100%); }
+    #stage3d { display: block; width: 100%; height: 100%; touch-action: none; }
+    .stage-offline-msg {
+      display: none;
+      position: absolute;
+      inset: 0;
+      padding: 24px;
+      background: rgba(15,14,23,0.94);
+      color: #F8F5FF;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+      z-index: 20;
+    }
+    .stage-offline-msg.show { display: flex; }
+    .stage-chips { position: absolute; top: 6px; left: 0; right: 0; display: flex; justify-content: center; gap: 8px; z-index: 10; }
+    .chip {
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: rgba(15,14,23,0.66);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.14);
+      color: #E9E6F5;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: transform .12s;
+    }
+    .chip .ico { width: 16px; height: 16px; }
+    .chip.on { border-color: var(--accent); color: #FFC39C; }
+    [data-theme="light"] .chip { background: rgba(255,255,255,0.85); color: #17131F; border-color: rgba(23,19,31,0.14); }
+    [data-theme="light"] .chip.on { border-color: var(--accent); color: #A83F00; }
+    .tag-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; stroke-width: 1.5; }
+    .tag {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      white-space: nowrap;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #F8F5FF;
+      background: rgba(15,14,23,0.86);
+      border: 1.5px solid #B8F23D;
+      pointer-events: none;
+      z-index: 9;
+    }
+    .tag.bad { border-color: #FF3B5C; color: #FFD3DA; }
+
+    .stage-bottom-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px var(--safe-side) 10px; }
+    .stage-play-group { display: flex; gap: 8px; }
+    .mode-switch { display: flex; background: var(--bg-elev); border: 1px solid var(--border); padding: 3px; border-radius: 999px; }
+    .mode-btn { min-height: 40px; padding: 0 13px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; color: var(--muted); display: inline-flex; align-items: center; gap: 5px; }
+    .mode-btn .ico { width: 15px; height: 15px; }
+    .mode-btn.ok.active { background: var(--ok); color: var(--on-ok); }
+    .mode-btn.err.active { background: var(--danger); color: #1F0008; }
+    .sheet-space { height: var(--peek); flex-shrink: 0; }
+
+    .ex-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 82%;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-elev);
+      border-radius: 28px 28px 0 0;
+      border-top: 1px solid var(--border);
+      padding: 0 var(--safe-side);
+      transform: translateY(calc(100% - var(--peek)));
+      transition: transform .45s var(--ease);
+    }
+    .ex-sheet.open { transform: translateY(0); }
+    .sheet-grab { height: 28px; flex-shrink: 0; width: 100%; touch-action: none; }
+    .sheet-grab::after { content: ''; display: block; width: 44px; height: 5px; border-radius: 3px; background: var(--muted); opacity: 0.55; margin: 0 auto; }
+    .breath-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    #breathLabel { font-size: 0.95rem; font-weight: 700; }
+    #rxSummary { color: var(--muted); font-size: 0.82rem; white-space: nowrap; }
+    #breathHint { font-size: 1.08rem; font-weight: 700; line-height: 1.22; height: 2.44em; display: flex; align-items: center; margin: 2px 0; }
+    #breathHint.small { font-size: 0.84rem; font-weight: 600; }
+    .breath-track { height: 6px; border-radius: 999px; background: var(--bg-soft); overflow: hidden; margin-bottom: 10px; }
+    .breath-fill { height: 100%; width: 0; border-radius: 999px; background: var(--teal); }
+    .breath-phase-inhale { color: var(--teal); }
+    .breath-phase-exhale { color: var(--accent); }
+    .breath-phase-hold { color: #FFC400; }
+    [data-theme="light"] .breath-phase-hold { color: #8A6A00; }
+    .breath-phase-bad { color: var(--danger); }
+    .cta-row { display: flex; gap: 10px; flex-shrink: 0; }
+    .cta-row .btn-main { flex: 1; min-width: 0; }
+    .cta-row .icon-btn { width: 56px; height: 56px; background: var(--bg-soft); }
+    .sheet-body { overflow-y: auto; padding: 16px 0 var(--safe-bottom); opacity: 0; transition: opacity .2s; }
+    .ex-sheet.open .sheet-body { opacity: 1; }
+
+    .rx-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .rx-item { background: var(--bg-soft); border-radius: 16px; padding: 10px 0; text-align: center; }
+    .rx-val { display: block; font-size: 1.2rem; font-weight: 800; }
+    .rx-lbl { font-size: 0.76rem; color: var(--muted); }
+    .cues-list { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+    .cues-list li { display: flex; gap: 10px; line-height: 1.38; }
+    .cue-num { width: 26px; height: 26px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 800; font-size: 0.84rem; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .avoid-callout { padding: 12px 14px; border-radius: 16px; background: var(--danger-soft); font-size: 0.92rem; line-height: 1.4; }
+    .sets-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; font-weight: 700; }
+    .set-dots { display: flex; gap: 8px; }
+    .set-dot { width: 46px; height: 46px; border-radius: 14px; background: var(--bg-soft); font-weight: 800; }
+    .set-dot.done { background: var(--ok); color: var(--on-ok); }
+
+    /* ---------- Mi Plan y Guía ---------- */
+    .section-p { color: var(--muted); line-height: 1.5; margin: 0 0 16px; }
+    .phase-grid { display: grid; gap: 10px; margin-bottom: 20px; }
+    .phase-btn { text-align: left; padding: 14px 16px; border-radius: 18px; background: var(--bg-elev); border: 1.5px solid var(--border); }
+    .phase-btn.active { border-color: var(--accent); background: var(--accent-soft); }
+    .phase-btn strong { display: block; margin-bottom: 3px; }
+    .phase-btn span { font-size: 0.84rem; color: var(--muted); }
+    .divider-block { padding: 16px 0; border-top: 1px solid var(--border); }
+    .divider-block h3 { margin: 0 0 8px; font-size: 1.08rem; display: flex; align-items: center; gap: 8px; }
+    .divider-block h3 .ico { color: var(--accent); }
+    .week-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin: 10px 0 14px; }
+    .day-pill { padding: 10px 2px; border-radius: 14px; text-align: center; background: var(--bg-elev); border: 1px solid var(--border); font-size: 0.8rem; font-weight: 700; }
+    .day-pill.train { border-color: var(--accent); color: var(--accent); }
+    .day-pill.done { background: var(--ok); border-color: var(--ok); color: var(--on-ok); }
+    .check-item { display: flex; align-items: flex-start; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--border); line-height: 1.4; cursor: pointer; }
+    .check-item input { width: 22px; height: 22px; accent-color: var(--accent); flex-shrink: 0; }
+    .grip-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .grip-item { padding: 14px; border-radius: 18px; background: var(--bg-elev); border: 1px solid var(--border); }
+    .grip-item svg { width: 100%; height: 110px; display: block; margin-bottom: 8px; }
+    .traffic-row { display: flex; flex-direction: column; gap: 10px; }
+    .traffic-pill { display: flex; gap: 10px; padding: 12px 14px; border-radius: 16px; background: var(--bg-elev); line-height: 1.42; font-size: 0.94rem; }
+    .traffic-pill i { width: 14px; height: 14px; border-radius: 50%; background: var(--ok); flex-shrink: 0; margin-top: 4px; }
+    .traffic-pill.warn i { background: #FFC400; }
+    .traffic-pill.stop i { background: var(--danger); }
+
+    /* ---------- Lista ---------- */
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.62); z-index: 80; opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s .25s; }
+    .drawer-backdrop.open { opacity: 1; visibility: visible; transition: opacity .25s; }
+    .drawer-sheet { position: fixed; left: 0; right: 0; bottom: 0; max-width: 520px; margin: 0 auto; max-height: 82%; z-index: 85; display: flex; flex-direction: column; background: var(--bg-elev); border-radius: 28px 28px 0 0; padding-bottom: var(--safe-bottom); transform: translateY(105%); transition: transform .4s var(--ease); }
+    .drawer-sheet.open { transform: translateY(0); }
+    .drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 14px var(--safe-side) 10px; font-weight: 800; }
+    .drawer-list { overflow-y: auto; padding: 0 var(--safe-side) 18px; display: flex; flex-direction: column; gap: 6px; }
+    .drawer-group-lbl { font-size: 0.78rem; font-weight: 700; color: var(--muted); margin: 10px 0 2px; }
+    .drawer-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 14px; border-radius: 16px; background: var(--bg-soft); text-align: left; font-weight: 700; }
+    .drawer-item.active { outline: 2px solid var(--accent); background: var(--accent-soft); }
+    .drawer-item small { display: block; font-weight: 500; color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
+    .drawer-item .mark { color: var(--muted); font-size: 0.86rem; }
+    .drawer-item .mark .ico { color: var(--ok); }
+
+    /* ---------- Manos Libres (siempre oscuro: se ve de lejos) ---------- */
+    .hf-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      text-align: center;
+      padding: var(--safe-top) var(--safe-side) var(--safe-bottom);
+      background: #0F0E17;
+      color: #F8F5FF;
+      --muted: #ADA8C2; --teal: #00E5C3; --accent: #FF6B1A; --ok: #B8F23D; --bg-elev: #1A1828; --bg-soft: #282540; --border: rgba(255,255,255,0.1);
+      visibility: hidden;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: transform .4s var(--ease), opacity .25s, visibility 0s .4s;
+    }
+    .hf-overlay.open { visibility: visible; opacity: 1; transform: none; transition: transform .4s var(--ease), opacity .25s; }
+    .hf-overlay[data-stage="rest"], .hf-overlay[data-stage="done"] { --teal: #00E5C3; }
+    .hf-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .hf-top > div { text-align: left; min-width: 0; }
+    #hfExName { font-weight: 700; display: block; }
+    #hfSeries { color: var(--muted); font-size: 0.86rem; }
+    .hf-wake-pill { display: block; color: var(--teal); font-size: 0.75rem; }
+    #btnVoiceHf.off { color: var(--muted); opacity: 0.6; }
+    #hfStatus { font-size: 1.15rem; font-weight: 700; margin-top: 8px; min-height: 1.4em; }
+    .hf-ring-wrap { position: relative; width: min(72vw, 36vh, 300px); aspect-ratio: 1; margin: 8px auto; flex-shrink: 0; }
+    .hf-ring-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+    #hfPulse { position: absolute; inset: 12%; border-radius: 50%; background: rgba(0,229,195,0.14); border: 3px solid var(--teal); transition: transform .12s linear; }
+    .hf-big-num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: min(24vw, 13vh, 7rem); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+    #hfBreath { font-size: 2.1rem; font-weight: 800; min-height: 1.3em; line-height: 1.3; }
+    #hfCue { color: #D9D5EA; font-size: 1.02rem; line-height: 1.35; max-width: 340px; margin: 0 auto; }
+    #hfStage { flex: 1; min-height: 0; margin: 4px 0 10px; }
+    #hfStage canvas { border-radius: 24px; background: radial-gradient(120% 90% at 50% 20%, #3A2F66 0%, #1A1730 60%, #15131F 100%); }
+    #hfStage canvas { pointer-events: none; }
+    .hf-bar { display: none; height: 8px; border-radius: 4px; background: var(--bg-soft); overflow: hidden; margin: 8px 40px; flex-shrink: 0; }
+    .hf-bar div { height: 100%; background: var(--accent); transition: width .2s linear; }
+    .hf-overlay[data-stage="rest"] .hf-bar { display: block; }
+    .hf-overlay[data-stage="rest"] #hfPulse, .hf-overlay[data-stage="rest"] .hf-ring-wrap svg { display: none; }
+    .hf-overlay[data-stage="rest"] .hf-big-num { font-size: min(34vw, 17vh, 9rem); }
+    .hf-overlay:not([data-stage="work"]) #hfBreath { display: none; }
+    .hf-controls { display: flex; gap: 10px; flex-shrink: 0; }
+    .hf-controls .btn-main, .hf-controls .btn-soft { flex: 1; min-height: 58px; font-size: 1rem; padding: 0 10px; white-space: nowrap; }
+    .hf-controls .btn-soft { flex: 0 1 34%; }
+    .hf-overlay[data-stage="done"] .hf-controls .btn-soft { flex: 1; background: var(--accent); border-color: var(--accent); color: #1C0A00; font-weight: 700; }
+    .hf-controls .btn-soft { background: var(--bg-soft); color: #F8F5FF; }
+    .hf-controls .icon-btn { width: 58px; height: 58px; color: #F8F5FF; }
+
+    #finishBox { display: none; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+    .hf-overlay[data-stage="done"] #finishBox { display: flex; }
+    .hf-overlay[data-stage="done"] .hf-workout, .hf-overlay[data-stage="done"] .hf-top, .hf-overlay[data-stage="done"] #hfBtnExit, .hf-overlay[data-stage="done"] #hfBtnSkip { display: none; }
+    .hf-workout { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .finish-check { width: 120px; height: 120px; border-radius: 50%; background: #B8F23D; color: #16240A; display: flex; align-items: center; justify-content: center; animation: pop .6s var(--ease) both; }
+    .finish-check .ico { width: 64px; height: 64px; stroke-width: 2.6; }
+    #finishBox h2 { margin: 0; font-size: 2rem; }
+    #finishStats { color: #D9D5EA; font-size: 1.1rem; line-height: 1.5; margin: 0; }
+    #finishWeek { display: flex; gap: 8px; }
+    #finishWeek span { width: 36px; height: 36px; border-radius: 50%; background: #282540; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; }
+    #finishWeek span.d { background: #B8F23D; color: #16240A; }
+    @keyframes pop { from { transform: scale(0.3); opacity: 0; } }
+
+    @media (max-height: 640px) {
+      :root { --peek: calc(178px + var(--safe-bottom)); }
+      .train-name .ex-badge, .train-name div { display: none; }
+      #hfStage { display: none; }
+      .ring-box { width: min(38vw, 160px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0s !important; transition-delay: 0s !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-plan" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+      <symbol id="i-guide" viewBox="0 0 24 24"><path d="M12 3l8 3v5c0 5-3.5 8.3-8 10-4.5-1.7-8-5-8-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+      <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+      <symbol id="i-list" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+      <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4l9 15.5H3zM12 10v4M12 17v.2"/></symbol>
+      <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0114-5.3M20 12a8 8 0 01-14 5.3M18 3v4h-4M6 21v-4h4"/></symbol>
+      <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.500-3.500H4zM15.500 9a4 4 0 010 6M18 6.500a7.500 7.500 0 010 11"/></symbol>
+      <symbol id="i-voice" viewBox="0 0 24 24"><path d="M12 4a3 3 0 013 3v4a3 3 0 01-6 0V7a3 3 0 013-3zM6 11a6 6 0 0012 0M12 17v3"/></symbol>
+      <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600L7 7M17 17l1.400 1.400M18.400 5.600L17 7M7 17l-1.400 1.400"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+      <symbol id="i-chair" viewBox="0 0 24 24"><path d="M7 3v11h11M7 14v7M18 14v7M7 9h4"/></symbol>
+      <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 12V6a1.500 1.500 0 013 0v5-7a1.500 1.500 0 013 0v7-5a1.500 1.500 0 013 0v9c0 4-2.500 6-5.500 6S7 19 5 15l-1-2a1.500 1.500 0 012.500-1z"/></symbol>
+      <symbol id="i-light" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="18" rx="4"/><path d="M12 7.500v.1M12 12v.1M12 16.500v.1"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="sys-banner" id="updateBanner">
+    <span>Nueva versión lista</span>
+    <button id="btnApplyUpdate">Actualizar</button>
+  </div>
+
+  <!-- INICIO -->
+  <section class="view scroll active" id="secHome">
+    <div class="home-head">
+      <div>
+        <strong id="homeDate">Hoy</strong>
+        <small id="statusSub">Guía 3D · 12 ejercicios</small>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="icon-btn" id="btnPlan" aria-label="Mi plan"><svg class="ico"><use href="#i-plan"/></svg></button>
+        <button class="icon-btn" id="btnGuide" aria-label="Guía segura"><svg class="ico"><use href="#i-guide"/></svg></button>
+      </div>
+    </div>
+    <h1 class="home-title" id="homeTitle">Tu sesión de hoy</h1>
+    <div class="ring-box">
+      <svg viewBox="0 0 178 178" id="homeRing" aria-hidden="true"></svg>
+      <div class="ring-txt"><b id="homeCount">0/12</b><span id="homeTime">unos 30 min</span></div>
+    </div>
+    <div id="homeBlocks"></div>
+    <div class="home-foot">
+      <div class="week-line" id="homeWeek"></div>
+      <button class="btn-soft" id="btnInstallPwa" style="display:none;"><svg class="ico"><use href="#i-download"/></svg>Instalar app</button>
+      <button class="btn-main" id="btnStart">Empezar</button>
+      <div class="toggles">
+        <button class="btn-soft" id="btnVoice"><svg class="ico"><use href="#i-voice"/></svg>Voz</button>
+        <button class="btn-soft" id="btnSound"><svg class="ico"><use href="#i-sound"/></svg>Sonido</button>
+        <button class="btn-soft" id="btnTheme"><svg class="ico"><use href="#i-theme"/></svg>Tema</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- EJERCICIO -->
+  <section class="view" id="secTrain">
+    <div class="train-head">
+      <div class="seg-bar" id="segBar"></div>
+      <div class="train-row">
+        <button class="icon-btn" data-home aria-label="Volver al inicio"><svg class="ico"><use href="#i-back"/></svg></button>
+        <div class="train-name">
+          <span class="ex-badge" id="exBlockBadge">CALENTAMIENTO</span>
+          <h1 id="exTitle">Ejercicio</h1>
+          <div id="exTarget"></div>
+        </div>
+        <button class="icon-btn" id="btnOpenDrawer" aria-label="Lista de ejercicios"><svg class="ico"><use href="#i-list"/></svg></button>
+      </div>
+    </div>
+
+    <div class="stage-wrap" id="stageWrap">
+      <canvas id="stage3d"></canvas>
+      <div class="stage-offline-msg" id="offlineThreeMsg">
+        <strong style="font-size:1.15rem;">No se pudo mostrar el atleta 3D</strong>
+        <p style="margin:0;color:#CBD5E1;max-width:300px;line-height:1.45;">
+          Los pasos, series y Manos Libres siguen funcionando. Toca Reintentar; si sigue igual, cierra la app y ábrela de nuevo.
+        </p>
+        <button class="btn-main" onclick="location.reload()">Reintentar</button>
+      </div>
+      <svg class="tag-lines" id="tagLines" aria-hidden="true"></svg>
+      <div class="stage-chips">
+        <button class="chip" id="btnCam" aria-label="Cambiar vista"><svg class="ico"><use href="#i-cam"/></svg><span id="camName">3/4</span></button>
+        <button class="chip on" id="btnToggleMuscles">Músculos</button>
+        <button class="chip on" id="btnGuides" aria-pressed="true">Guías</button>
+      </div>
+    </div>
+
+    <div class="stage-bottom-bar">
+      <div class="stage-play-group">
+        <button class="icon-btn" id="btnPlayPause" aria-label="Pausar o reanudar"><svg class="ico"><use href="#i-pause"/></svg></button>
+        <button class="icon-btn" id="btnSpeed" style="font-weight:700;font-size:0.84rem;">1x</button>
+      </div>
+      <div class="mode-switch">
+        <button class="mode-btn ok active" id="btnModeOk"><svg class="ico"><use href="#i-check"/></svg>Correcto</button>
+        <button class="mode-btn err" id="btnModeErr"><svg class="ico"><use href="#i-warn"/></svg>Evitar</button>
+      </div>
+    </div>
+    <div class="sheet-space"></div>
+
+    <div class="ex-sheet" id="exSheet">
+      <button class="sheet-grab" id="sheetGrab" aria-label="Ver instrucciones" aria-expanded="false"></button>
+      <div class="breath-head">
+        <span id="breathLabel" class="breath-phase-inhale">INHALA</span>
+        <span id="rxSummary"></span>
+      </div>
+      <div id="breathHint"></div>
+      <div class="breath-track"><div class="breath-fill" id="breathFill"></div></div>
+      <div class="cta-row">
+        <button class="icon-btn" id="btnPrev" aria-label="Ejercicio anterior"><svg class="ico"><use href="#i-back"/></svg></button>
+        <button class="btn-main" id="btnHandsFree">Empezar serie</button>
+        <button class="icon-btn" id="btnNext" aria-label="Ejercicio siguiente"><svg class="ico"><use href="#i-next"/></svg></button>
+      </div>
+      <div class="sheet-body">
+        <div class="rx-strip">
+          <div class="rx-item"><span class="rx-val" id="rxSets">2</span><span class="rx-lbl">Series</span></div>
+          <div class="rx-item"><span class="rx-val" id="rxReps">10</span><span class="rx-lbl" id="rxRepsLbl">Reps</span></div>
+          <div class="rx-item"><span class="rx-val" id="rxRest">30 s</span><span class="rx-lbl">Descanso</span></div>
+        </div>
+        <div class="sets-row"><span>Series de hoy</span><div class="set-dots" id="setDots"></div></div>
+        <ul class="cues-list" id="cuesList"></ul>
+        <div class="avoid-callout"><strong>Error común:</strong> <span id="avoidText"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MI PLAN -->
+  <section class="view scroll" id="secPlan">
+    <div class="page-head">
+      <button class="icon-btn" data-home aria-label="Volver al inicio"><svg class="ico"><use href="#i-back"/></svg></button>
+      <h2>Mi plan</h2>
+    </div>
+    <p class="section-p">Elige tu etapa. Las series, repeticiones y descansos de los 12 ejercicios se ajustan solos y se guardan en tu Motorola.</p>
+    <div class="phase-grid" id="phaseGrid">
+      <button class="phase-btn active" data-phase="0"><strong>Semanas 1–2 · Base</strong><span>Aprender postura y activar sin fatigar rodillas</span></button>
+      <button class="phase-btn" data-phase="1"><strong>Semanas 3–4 · Firmeza</strong><span>Más repeticiones y descansos más cortos</span></button>
+      <button class="phase-btn" data-phase="2"><strong>Semanas 5–6 · Control</strong><span>3 series completas antes de subir a 10 kg</span></button>
+    </div>
+    <div class="divider-block">
+      <h3>Calendario semanal (3–4 días)</h3>
+      <p class="section-p" style="margin-bottom:8px;">Tu día se marca solo al terminar la sesión. También puedes tocarlo.</p>
+      <div class="week-row" id="weekRow"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <span id="todayProgressTxt" style="font-weight:700;font-size:0.92rem;">Progreso de hoy: 0%</span>
+        <button class="btn-soft" id="btnResetToday">Reiniciar hoy</button>
+      </div>
+    </div>
+    <div class="divider-block">
+      <h3>¿Listo para la pesa de 10 kg?</h3>
+      <p class="section-p" style="margin-bottom:8px;">Cuando marques las 4 casillas, avísame para actualizar tu app con la rutina combinada de 6 kg + 10 kg:</p>
+      <div id="readyChecklist">
+        <label class="check-item"><input type="checkbox" data-chk="0" /> Completo las 3 series de Semanas 5–6 manteniendo la espalda recta.</label>
+        <label class="check-item"><input type="checkbox" data-chk="1" /> Al terminar Peso Muerto y Remo siento que podría hacer 3 repeticiones más.</label>
+        <label class="check-item"><input type="checkbox" data-chk="2" /> Mis rodillas y espalda baja amanecen bien al día siguiente (sin punzadas).</label>
+        <label class="check-item"><input type="checkbox" data-chk="3" /> Llevo al menos 4 a 6 semanas constantes entrenando 3 veces por semana.</label>
+      </div>
+    </div>
+  </section>
+
+  <!-- GUÍA SEGURA -->
+  <section class="view scroll" id="secGuide">
+    <div class="page-head">
+      <button class="icon-btn" data-home aria-label="Volver al inicio"><svg class="ico"><use href="#i-back"/></svg></button>
+      <h2>Guía segura</h2>
+    </div>
+    <p class="section-p">Esta rutina es 100% de pie: sin hincarte, sin tirarte al piso y sin saltos. Sigue estas tres reglas antes de empezar.</p>
+
+    <div class="divider-block">
+      <h3><svg class="ico"><use href="#i-chair"/></svg>El truco de la silla (regla #1)</h3>
+      <p class="section-p" style="margin-bottom:0;">
+        Nunca dejes la pesa de 6 kg en el suelo entre series. <strong>Descánsala siempre sobre el asiento de una silla firme</strong>. Así la tomas a la altura de tu cadera sin doblar rodillas ni forzar la espalda baja.
+      </p>
+    </div>
+
+    <div class="divider-block">
+      <h3><svg class="ico"><use href="#i-hand"/></svg>Cómo agarrar la pesa rusa</h3>
+      <div class="grip-grid">
+        <div class="grip-item">
+          <svg viewBox="0 0 220 110" aria-label="Agarre dos manos en el asa">
+            <path d="M72 52 C72 22, 148 22, 148 52" fill="none" stroke="#94A3B8" stroke-width="11" stroke-linecap="round"/>
+            <circle cx="110" cy="74" r="28" fill="#1E293B" stroke="#FF6B1A" stroke-width="3"/>
+            <rect x="78" y="21" width="24" height="16" rx="7" fill="#D9A07E"/>
+            <rect x="118" y="21" width="24" height="16" rx="7" fill="#D9A07E"/>
+            <text x="110" y="80" text-anchor="middle" fill="#F8FAFC" font-size="13" font-weight="800">6 KG</text>
+          </svg>
+          <strong>1. Asa con dos manos</strong>
+          <div style="font-size:0.88rem;color:var(--muted);margin-top:4px;">Para Peso Muerto. Brazos relajados y largos, muñecas rectas.</div>
+        </div>
+        <div class="grip-item">
+          <svg viewBox="0 0 220 110" aria-label="Agarre por los cuernos">
+            <path d="M74 52 C74 22, 146 22, 146 52" fill="none" stroke="#94A3B8" stroke-width="11" stroke-linecap="round"/>
+            <circle cx="110" cy="74" r="28" fill="#1E293B" stroke="#FF6B1A" stroke-width="3"/>
+            <rect x="64" y="34" width="18" height="24" rx="7" fill="#D9A07E"/>
+            <rect x="138" y="34" width="18" height="24" rx="7" fill="#D9A07E"/>
+            <text x="110" y="80" text-anchor="middle" fill="#F8FAFC" font-size="13" font-weight="800">6 KG</text>
+          </svg>
+          <strong>2. Por los "cuernos" (lados)</strong>
+          <div style="font-size:0.88rem;color:var(--muted);margin-top:4px;">Para Sentadilla a la silla y Press de pecho. Aprieta hacia adentro para sentir el pecho.</div>
+        </div>
+        <div class="grip-item">
+          <svg viewBox="0 0 220 110" aria-label="Agarre a una mano">
+            <path d="M76 52 C76 22, 144 22, 144 52" fill="none" stroke="#94A3B8" stroke-width="11" stroke-linecap="round"/>
+            <circle cx="110" cy="74" r="28" fill="#1E293B" stroke="#FF6B1A" stroke-width="3"/>
+            <rect x="94" y="20" width="32" height="17" rx="8" fill="#D9A07E"/>
+            <text x="110" y="80" text-anchor="middle" fill="#F8FAFC" font-size="13" font-weight="800">6 KG</text>
+          </svg>
+          <strong>3. Una mano centrada</strong>
+          <div style="font-size:0.88rem;color:var(--muted);margin-top:4px;">Para Remo con silla y Marcha del Granjero. Hombros siempre nivelados.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider-block">
+      <h3><svg class="ico"><use href="#i-light"/></svg>Semáforo del cuerpo</h3>
+      <div class="traffic-row">
+        <div class="traffic-pill"><i></i><div><strong>Verde (normal):</strong> Calor en el músculo, ligero cansancio o latido más rápido. Puedes seguir tranquilo.</div></div>
+        <div class="traffic-pill warn"><i></i><div><strong>Amarillo (ajusta):</strong> Tensión en espalda baja o fatiga fuerte. Acorta el recorrido, baja velocidad o descansa 20 s extra.</div></div>
+        <div class="traffic-pill stop"><i></i><div><strong>Rojo (detente):</strong> Punzada aguda en rodilla, columna, mareo o falta de aire. Deja la pesa en la silla y para ese ejercicio.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LISTA -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer-sheet" id="drawerSheet" aria-label="Lista de ejercicios">
+    <div class="drawer-head">
+      <span>Los 12 ejercicios de pie</span>
+      <button class="icon-btn" id="btnCloseDrawer" aria-label="Cerrar"><svg class="ico"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="drawer-list" id="drawerList"></div>
+  </aside>
+
+  <!-- MANOS LIBRES y CIERRE -->
+  <div class="hf-overlay" id="hfOverlay" role="dialog" aria-modal="true" data-stage="prep">
+    <div class="hf-top">
+      <div><span id="hfExName">Ejercicio</span><span id="hfSeries"></span><span class="hf-wake-pill" id="hfWakeBadge">Pantalla activa</span></div>
+      <button class="icon-btn" id="btnVoiceHf" aria-label="Voz"><svg class="ico"><use href="#i-voice"/></svg></button>
+    </div>
+    <div class="hf-workout">
+      <div id="hfStatus">Prepárate</div>
+      <div class="hf-ring-wrap">
+        <div id="hfPulse"></div>
+        <svg viewBox="0 0 210 210">
+          <circle cx="105" cy="105" r="100" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="7"/>
+          <circle id="hfRing" cx="105" cy="105" r="100" fill="none" stroke="#FF6B1A" stroke-width="7" stroke-linecap="round" stroke-dasharray="628.3" stroke-dashoffset="0"/>
+        </svg>
+        <div class="hf-big-num" id="hfBigNum">5</div>
+      </div>
+      <div class="hf-bar"><div id="hfBar"></div></div>
+      <div id="hfBreath" class="breath-phase-inhale" aria-live="polite"></div>
+      <div id="hfCue"></div>
+      <div id="hfStage"></div>
+    </div>
+    <div id="finishBox">
+      <div class="finish-check"><svg class="ico"><use href="#i-check"/></svg></div>
+      <h2>¡Sesión completa!</h2>
+      <p id="finishStats"></p>
+      <div id="finishWeek"></div>
+    </div>
+    <div class="hf-controls">
+      <button class="icon-btn" id="hfBtnExit" aria-label="Salir"><svg class="ico"><use href="#i-close"/></svg></button>
+      <button class="btn-soft" id="hfBtnAction">Pausar</button>
+      <button class="btn-main" id="hfBtnSkip">Empezar ya</button>
+    </div>
+  </div>
+
+  <!-- Three.js r128 local: sin CDN, funciona offline desde la instalación -->
+  <script src="./vendor/three.min.js"></script>
+  <script>
+  (() => {
+    'use strict';
+
+    /* ============================================================
+       1. DATA: 12 STANDING KNEE-SAFE EXERCISES + 3 PHASES
+       ============================================================ */
+    const EXERCISES = [
+      {
+        id: 'warmup_shoulders',
+        tags: [['shoulders', 'Hombros abajo', 'Hombros encogidos', false], ['hands', 'Círculos grandes', null, true], ['back', 'Espalda recta', 'Espalda arqueada', false]],
+        block: 'CALENTAMIENTO',
+        name: 'Círculos suaves de hombros',
+        target: 'Hombros, pecho superior y movilidad',
+        prop: 'none',
+        defaultCam: 'front',
+        timed: true,
+        unilateral: false,
+        cycleSec: 4.0,
+        breathMode: 'steady',
+        muscles: { primary: ['shoulders'], core: ['core'] },
+        phases: [
+          { sets: 1, reps: 40, rest: 15 },
+          { sets: 1, reps: 45, rest: 15 },
+          { sets: 1, reps: 50, rest: 15 }
+        ],
+        cues: [
+          'Pies al ancho de tus hombros, rodillas ligeramente flojas.',
+          'Dibuja círculos grandes y lentos hacia atrás con ambos brazos.',
+          'Mantén el pecho abierto y el cuello completamente relajado.'
+        ],
+        avoid: 'Encoger los hombros hacia las orejas o arquear la espalda baja al subir los brazos.',
+        errZone: 'shoulders'
+      },
+      {
+        id: 'warmup_hinge',
+        tags: [['back', 'Espalda recta', 'Espalda curva', false], ['hip', 'Cadera atrás', 'Cadera quieta', false], ['knee', 'Rodillas suaves', 'Rodillas muy dobladas', true]],
+        steps: ['Empuja la cadera atrás', 'Siente el estiramiento atrás', 'Aprieta glúteos y sube'],
+        spineLine: true,
+        hipArrow: true,
+        block: 'CALENTAMIENTO',
+        name: 'Bisagra de cadera sin peso',
+        target: 'Espalda baja, glúteos y cadena posterior',
+        prop: 'none',
+        defaultCam: 'side',
+        timed: false,
+        unilateral: false,
+        cycleSec: 4.2,
+        breathMode: 'hinge',
+        muscles: { primary: ['lowBack', 'glutes'], core: ['core'] },
+        phases: [
+          { sets: 1, reps: 10, rest: 20 },
+          { sets: 1, reps: 12, rest: 20 },
+          { sets: 1, reps: 14, rest: 20 }
+        ],
+        cues: [
+          'Manos en la cintura; empuja la cadera hacia atrás como cerrando una puerta.',
+          'Espalda completamente plana y mirada hacia el suelo adelante.',
+          'Aprieta los glúteos para volver a quedar erguido.'
+        ],
+        avoid: 'Doblar demasiado las rodillas hacia adelante o redondear la espalda en forma de "C".',
+        errZone: 'lowBack'
+      },
+      {
+        id: 'warmup_march',
+        tags: [['chest', 'Torso derecho', 'Te vas hacia atrás', true], ['knee', 'Rodilla cómoda', 'Rodilla muy alta', true], ['feet', 'Baja sin golpear', null, false]],
+        block: 'CALENTAMIENTO',
+        name: 'Marcha suave en tu lugar',
+        target: 'Circulación, abdomen y estabilidad de pie',
+        prop: 'none',
+        defaultCam: 'threeQuarter',
+        timed: true,
+        unilateral: false,
+        cycleSec: 3.2,
+        breathMode: 'steady',
+        muscles: { primary: ['glutes'], core: ['core'] },
+        phases: [
+          { sets: 1, reps: 45, rest: 20 },
+          { sets: 1, reps: 60, rest: 20 },
+          { sets: 1, reps: 60, rest: 20 }
+        ],
+        cues: [
+          'Sube una rodilla a altura cómoda sin golpear fuerte al bajar.',
+          'Mueve los brazos al ritmo natural manteniendo el abdomen firme.',
+          'Respira parejo por la nariz y suelta lento por la boca.'
+        ],
+        avoid: 'Inclinarte hacia atrás al subir la pierna o subir tan alto que moleste la rodilla.',
+        errZone: 'lowBack'
+      },
+      {
+        id: 'kb_deadlift',
+        tags: [['back', 'Espalda recta', 'Espalda curva', false], ['hip', 'Cadera atrás', 'Cadera quieta', false], ['bell', 'Pesa pegada', 'Pesa lejos', true], ['knee', 'Rodillas suaves', null, true]],
+        steps: ['Cadera atrás, pesa pegada', 'A la altura de las rodillas', 'Sube apretando glúteos'],
+        spineLine: true,
+        hipArrow: true,
+        block: 'PRINCIPAL · ESPALDA BAJA',
+        name: 'Peso Muerto con Pesa (Bisagra)',
+        target: 'Espalda baja fuerte, glúteos y abdomen',
+        prop: 'kb_chair_ref',
+        defaultCam: 'side',
+        timed: false,
+        unilateral: false,
+        cycleSec: 4.4,
+        breathMode: 'hinge',
+        muscles: { primary: ['lowBack', 'glutes'], core: ['core'] },
+        phases: [
+          { sets: 2, reps: 10, rest: 50 },
+          { sets: 3, reps: 12, rest: 45 },
+          { sets: 3, reps: 15, rest: 40 }
+        ],
+        cues: [
+          'Toma la pesa con ambas manos; bájala pegada a tus muslos empujando cadera atrás.',
+          'Espinillas casi verticales; baja solo hasta la altura de tus rodillas.',
+          'Exhala al subir apretando glúteos y abdomen sin echarte hacia atrás.'
+        ],
+        avoid: 'Redondear la espalda baja o alejar la pesa demasiado del cuerpo.',
+        errZone: 'lowBack'
+      },
+      {
+        id: 'kb_chest_press',
+        tags: [['bell', 'Pesa al pecho', 'La pesa se cae', true], ['hands', 'Aprieta las palmas', null, true], ['back', 'Espalda recta', 'Te arqueas atrás', false]],
+        steps: ['Empuja al frente', 'Aprieta las palmas', 'Regresa la pesa al pecho'],
+        block: 'PRINCIPAL · PECHO Y ABDOMEN',
+        name: 'Press de Pecho Apretando Pesa',
+        target: 'Pecho (pectorales), brazos y abdomen firme',
+        prop: 'kb',
+        defaultCam: 'threeQuarter',
+        timed: false,
+        unilateral: false,
+        cycleSec: 4.0,
+        breathMode: 'push',
+        muscles: { primary: ['chest', 'shoulders'], core: ['core'] },
+        phases: [
+          { sets: 2, reps: 10, rest: 45 },
+          { sets: 3, reps: 12, rest: 40 },
+          { sets: 3, reps: 15, rest: 35 }
+        ],
+        cues: [
+          'Sujeta la pesa por los lados pegada al centro de tu pecho.',
+          'Aprieta las palmas hacia adentro mientras empujas al frente al exhalar.',
+          'Mantén el abdomen duro para que la espalda no se arquee hacia atrás.'
+        ],
+        avoid: 'Echar los hombros hacia atrás o dejar caer la pesa por debajo del pecho.',
+        errZone: 'lowBack'
+      },
+      {
+        id: 'wall_pushup',
+        tags: [['hands', 'Manos al pecho', null, true], ['elbow', 'Codos en diagonal', 'Codos abiertos', true], ['hip', 'Cuerpo en tabla', 'Cadera hundida', false]],
+        steps: ['Acerca el pecho a la pared', 'Codos en diagonal', 'Empuja la pared'],
+        spineLine: true,
+        block: 'PRINCIPAL · PECHO DE PIE',
+        name: 'Flexiones Inclinadas en la Pared',
+        target: 'Pecho, hombros y abdomen (cero impacto en rodillas)',
+        prop: 'wall',
+        defaultCam: 'side',
+        timed: false,
+        unilateral: false,
+        cycleSec: 4.2,
+        breathMode: 'hinge',
+        muscles: { primary: ['chest', 'shoulders'], core: ['core'] },
+        phases: [
+          { sets: 2, reps: 10, rest: 45 },
+          { sets: 3, reps: 12, rest: 40 },
+          { sets: 3, reps: 15, rest: 35 }
+        ],
+        cues: [
+          'Manos en la pared a la altura del pecho; da un paso atrás dejando el cuerpo en tabla.',
+          'Acerca el pecho lento con codos en diagonal hacia abajo (no abiertos a 90°).',
+          'Empuja firme la pared al exhalar manteniendo el estómago apretado.'
+        ],
+        avoid: 'Hundir la cadera hacia la pared o subir los codos a la altura de las orejas.',
+        errZone: 'lowBack'
+      },
+      {
+        id: 'chair_squat',
+        tags: [['hip', 'Cadera atrás', 'Cadera quieta', false], ['knee', 'Rodillas cuidadas', 'Rodillas adelante', true], ['feet', 'Talones apoyados', 'Talones arriba', false], ['back', 'Pecho arriba', null, false]],
+        steps: ['Siéntate atrás, despacio', 'Roza la silla sin caer', 'Empuja el piso y sube'],
+        spineLine: true,
+        hipArrow: true,
+        block: 'PRINCIPAL · PIERNAS SEGURAS',
+        name: 'Sentadilla Controlada a la Silla',
+        target: 'Glúteos, muslos y abdomen cuidando rodillas',
+        prop: 'kb_chair',
+        defaultCam: 'side',
+        timed: false,
+        unilateral: false,
+        cycleSec: 4.4,
+        breathMode: 'hinge',
+        muscles: { primary: ['glutes'], core: ['core', 'lowBack'] },
+        phases: [
+          { sets: 2, reps: 8, rest: 55 },
+          { sets: 3, reps: 10, rest: 50 },
+          { sets: 3, reps: 12, rest: 45 }
+        ],
+        cues: [
+          'Sujeta la pesa pegada al pecho y coloca una silla firme justo detrás de ti.',
+          'Lleva los glúteos atrás y baja lento solo hasta rozar el asiento (sin dejarte caer).',
+          'Empuja el piso con toda la planta del pie y sube exhalando.'
+        ],
+        avoid: 'Despegar los talones o empujar las rodillas muy hacia adelante antes que la cadera.',
+        errZone: 'knees'
+      },
+      {
+        id: 'kb_around_waist',
+        tags: [['core', 'Abdomen firme', null, true], ['hip', 'Cadera quieta', 'Cadera bamboleando', false], ['bell', 'Pesa cerca', null, true]],
+        block: 'PRINCIPAL · ABDOMEN 360°',
+        name: 'Pase de Pesa por la Cintura',
+        target: 'Estómago (abdomen completo) y cintura estable',
+        prop: 'kb',
+        defaultCam: 'front',
+        timed: true,
+        unilateral: true,
+        cycleSec: 3.6,
+        breathMode: 'steady',
+        switchStatus: '¡CAMBIA EL SENTIDO!',
+        switchCue: 'Ahora pasa la pesa hacia el otro lado',
+        muscles: { primary: ['core'], core: ['lowBack', 'shoulders'] },
+        phases: [
+          { sets: 2, reps: 30, rest: 40 },
+          { sets: 3, reps: 40, rest: 35 },
+          { sets: 3, reps: 50, rest: 30 }
+        ],
+        cues: [
+          'Pasa la pesa alrededor de tu cintura de una mano a la otra sin mover las caderas.',
+          'Aprieta el estómago como si fueras a resistir un empujón suave.',
+          'A la mitad del tiempo cambia el sentido del giro.'
+        ],
+        avoid: 'Bambolear la cadera de lado a lado siguiendo el peso de la kettlebell.',
+        errZone: 'core'
+      },
+      {
+        id: 'kb_chair_row',
+        tags: [['handL', 'Mano en respaldo', null, true], ['back', 'Espalda plana', 'Torso torcido', false], ['elbow', 'Codo pegado', null, false]],
+        steps: ['Jala el codo a la cadera', 'Codo pegado al costado', 'Baja controlado'],
+        spineLine: true,
+        block: 'PRINCIPAL · ESPALDA Y POSTURA',
+        name: 'Remo con Apoyo en Silla (1 Mano)',
+        target: 'Espalda media, espalda baja protegida y brazo',
+        prop: 'kb_chair_front',
+        defaultCam: 'threeQuarter',
+        timed: false,
+        unilateral: true,
+        cycleSec: 4.0,
+        breathMode: 'push',
+        muscles: { primary: ['lowBack', 'shoulders'], core: ['core'] },
+        phases: [
+          { sets: 2, reps: 10, rest: 45 },
+          { sets: 3, reps: 12, rest: 40 },
+          { sets: 3, reps: 14, rest: 35 }
+        ],
+        cues: [
+          'Apoya una mano firme en el respaldo de la silla e inclina el torso con espalda plana.',
+          'Jala la pesa hacia tu cadera pegando el codo al costado al exhalar.',
+          'Baja controlado en 2 segundos y cambia de brazo al terminar.'
+        ],
+        avoid: 'Torcer el torso hacia arriba para levantar la pesa con jalón brusco.',
+        errZone: 'lowBack'
+      },
+      {
+        id: 'kb_suitcase_march',
+        tags: [['shoulders', 'Hombros nivelados', 'Hombro caído', false], ['bell', 'Separada del muslo', 'La pesa te jala', false], ['core', 'Abdomen firme', null, true]],
+        block: 'PRINCIPAL · CINTURA Y POSTURA',
+        name: 'Marcha del Granjero a Un Lado',
+        target: 'Abdomen lateral (oblicuos) y estabilidad lumbar',
+        prop: 'kb',
+        defaultCam: 'front',
+        timed: true,
+        unilateral: true,
+        cycleSec: 3.2,
+        breathMode: 'steady',
+        muscles: { primary: ['core', 'lowBack'], core: ['shoulders'] },
+        phases: [
+          { sets: 2, reps: 30, rest: 40 },
+          { sets: 3, reps: 40, rest: 35 },
+          { sets: 3, reps: 50, rest: 30 }
+        ],
+        cues: [
+          'Sostén la pesa a un costado como una maleta, separada 2 dedos de tu muslo.',
+          'Mantén ambos hombros totalmente nivelados mientras marchas suave en tu lugar.',
+          'A la mitad cambia la pesa a la otra mano.'
+        ],
+        avoid: 'Dejar que el peso te incline el hombro hacia el lado de la pesa.',
+        errZone: 'core'
+      },
+      {
+        id: 'cool_chest_open',
+        tags: [['core', 'Abdomen firme', 'Panza salida', true], ['head', 'Cuello suelto', null, false], ['hands', 'Abre despacio', null, true]],
+        steps: ['Abre los brazos', 'Pecho abierto', 'Cierra al frente'],
+        block: 'ENFRIAMIENTO',
+        name: 'Apertura de Pecho y Respiración',
+        target: 'Relajar pectorales, hombros y bajar pulsaciones',
+        prop: 'none',
+        defaultCam: 'front',
+        timed: true,
+        unilateral: false,
+        cycleSec: 6.0,
+        breathMode: 'open',
+        muscles: { primary: ['chest'], core: ['shoulders'] },
+        phases: [
+          { sets: 1, reps: 40, rest: 10 },
+          { sets: 1, reps: 45, rest: 10 },
+          { sets: 1, reps: 45, rest: 10 }
+        ],
+        cues: [
+          'Abre los brazos hacia los lados y ligeramente atrás mientras inhalas profundo.',
+          'Siente cómo se estira el pecho sin tensar el cuello.',
+          'Exhala largo y despacio soltando los brazos al frente.'
+        ],
+        avoid: 'Forzar los brazos hacia atrás sacando demasiado la panza.',
+        errZone: 'lowBack'
+      },
+      {
+        id: 'cool_chair_stretch',
+        tags: [['handL', 'Manos en respaldo', null, true], ['back', 'Espalda larga', null, false], ['head', 'Cuello relajado', 'Cuello forzado', true], ['knee', 'Rodillas suaves', null, true]],
+        spineLine: true,
+        block: 'ENFRIAMIENTO',
+        name: 'Estiramiento de Espalda en Silla',
+        target: 'Descargar espalda baja y relajar hombros',
+        prop: 'chair_front',
+        defaultCam: 'side',
+        timed: true,
+        unilateral: false,
+        cycleSec: 6.4, // igual que la respiración "steady", para que no se desfasen
+        breathMode: 'steady',
+        muscles: { primary: ['lowBack'], core: ['shoulders'] },
+        phases: [
+          { sets: 1, reps: 40, rest: 10 },
+          { sets: 1, reps: 45, rest: 10 },
+          { sets: 1, reps: 50, rest: 10 }
+        ],
+        cues: [
+          'Apoya ambas manos en el respaldo de tu silla y da dos pasos atrás.',
+          'Empuja suave la cadera hacia atrás dejando la espalda larga y relajada.',
+          'Respira profundo sintiendo cómo descansa tu zona lumbar.'
+        ],
+        avoid: 'Bloquear rígidas las rodillas o forzar el cuello mirando hacia arriba.',
+        errZone: 'neck'
+      }
+    ];
+
+    /* ============================================================
+       2. PERSISTENT STATE (localStorage)
+       ============================================================ */
+    const STORAGE_KEY = 'kb6kg_android_v1';
+    const DAYS_LABELS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+    const TRAIN_DAY_IDX = [0, 2, 4, 5];
+
+    function loadState() {
+      const defaults = {
+        theme: 'dark',
+        sound: true,
+        phase: 0,
+        exIdx: 0,
+        setsDone: {},
+        daysDone: [false, false, false, false, false, false, false],
+        readyChecks: [false, false, false, false],
+        musclesOn: true,
+        guidesOn: true,
+        voice: true,
+        history: []
+      };
+      // Mezcla con los valores base: datos guardados por versiones anteriores siguen sirviendo
+      try {
+        return { ...defaults, ...JSON.parse(localStorage.getItem(STORAGE_KEY)) };
+      } catch (e) {
+        return defaults;
+      }
+    }
+
+    const state = loadState();
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    // Series: cada día. Calendario: cada lunes. Datos sin fecha (v1.0.0) solo se sellan.
+    function rollDates(now = new Date()) {
+      const key = (d) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+      const monday = new Date(now);
+      monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+      const day = key(now), week = key(monday);
+      if (state.day === day && state.week === week) return false;
+      if (state.day && state.day !== day) state.setsDone = {};
+      if (state.week && state.week !== week) state.daysDone = [false, false, false, false, false, false, false];
+      state.day = day;
+      state.week = week;
+      saveState();
+      return true;
+    }
+
+    /* ============================================================
+       3. AUDIO (Warm Marimba WebAudio - never pauses Spotify) & HAPTICS
+       ============================================================ */
+    let audioCtx = null;
+    function ensureAudio() {
+      if (!state.sound) return null;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      } catch (e) { return null; }
+    }
+
+    function playChime(freq = 523.25, dur = 0.18, vol = 0.16) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    }
+
+    function playSuccessChord() {
+      playChime(523.25, 0.22, 0.14);
+      setTimeout(() => playChime(659.25, 0.24, 0.14), 95);
+      setTimeout(() => playChime(783.99, 0.34, 0.16), 190);
+    }
+
+    function vibrate(pattern) {
+      try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {}
+    }
+
+    /* ============================================================
+       4. WAKE LOCK (Keeps Motorola screen awake during Hands-Free)
+       ============================================================ */
+    let wakeLock = null;
+    async function requestWakeLock() {
+      const badge = document.getElementById('hfWakeBadge');
+      try {
+        if ('wakeLock' in navigator) {
+          wakeLock = await navigator.wakeLock.request('screen');
+          badge.textContent = 'Pantalla activa';
+          wakeLock.addEventListener('release', () => { wakeLock = null; });
+        } else {
+          badge.textContent = 'Modo guiado';
+        }
+      } catch (e) {
+        badge.textContent = 'Modo guiado';
+      }
+    }
+    function releaseWakeLock() {
+      try { if (wakeLock) { wakeLock.release(); wakeLock = null; } } catch (e) {}
+    }
+
+    /* ============================================================
+       5. THREE.JS SOLID ATHLETE ENGINE (100% Outward Normals + 3D IK)
+       ============================================================ */
+    let renderer, scene, camera, athlete, props, clockLast = performance.now();
+    let animPhase = 0; // seconds along master clock
+    let isPlaying = true;
+    let speedMult = 1.0;
+    let showErrorMode = false;
+    let pageVisible = true;
+    let threeReady = false;
+
+    // Camera Orbit State
+    const camState = {
+      yaw: 0.58,
+      pitch: 0.18,
+      dist: 3.35,
+      targetYaw: 0.58,
+      targetPitch: 0.18,
+      targetDist: 3.35,
+      targetY: 1.0
+    };
+
+    const CAM_PRESETS = {
+      threeQuarter: { yaw: 0.58, pitch: 0.17, dist: 3.35 },
+      side: { yaw: 1.52, pitch: 0.12, dist: 3.30 },
+      front: { yaw: 0.0, pitch: 0.14, dist: 3.35 },
+      back: { yaw: Math.PI, pitch: 0.16, dist: 3.35 }
+    };
+
+    const V = (x, y, z) => new THREE.Vector3(x, y, z);
+    const col = (hex) => new THREE.Color(hex).convertSRGBToLinear();
+    let PAL; // colores: se crean en buildAthlete(), cuando Three.js ya existe
+    const mat = (color, roughness = 0.75, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness, ...extra });
+
+    function addMesh(parent, geo, material, x = 0, y = 0, z = 0) {
+      const m = new THREE.Mesh(geo, material);
+      m.position.set(x, y, z);
+      m.castShadow = true;
+      parent.add(m);
+      return m;
+    }
+
+    // Malla continua: anillos a lo largo de una curva que pasa por las articulaciones
+    const RAD = 24, SUB = 8;
+    function makeTube(parent, stations) {
+      const rings = (stations - 1) * SUB + 1;
+      const geo = new THREE.BufferGeometry();
+      const pos = new Float32Array(rings * RAD * 3), clr = new Float32Array(rings * RAD * 3), idx = [];
+      for (let i = 0; i < rings - 1; i++) {
+        for (let j = 0; j < RAD; j++) {
+          const a = i * RAD + j, b = i * RAD + (j + 1) % RAD, c = a + RAD, d = b + RAD;
+          idx.push(a, b, c, b, d, c);
+        }
+      }
+      geo.setIndex(idx);
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(clr, 3));
+      const mesh = addMesh(parent, geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78 }));
+      mesh.receiveShadow = true;
+      mesh.frustumCulled = false;
+      mesh.userData.tube = true;
+      const p = V(0, 0, 0), t = V(0, 0, 0), u = V(0, 0, 0), v = V(0, 0, 0);
+      // pts: centros · rad: [ancho, fondo] · paint(estación, seno) -> color · sides: eje lateral abajo y arriba
+      return (pts, rad, paint, sides) => {
+        const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+        for (let i = 0; i < rings; i++) {
+          const f = i / (rings - 1), s = i / SUB, k = Math.min(stations - 2, Math.floor(s)), a = s - k;
+          curve.getPoint(f, p);
+          curve.getTangent(Math.min(0.999, Math.max(0.001, f)), t).normalize();
+          if (sides) u.copy(sides[0]).lerp(sides[1], f);
+          else if (i === 0) u.set(Math.abs(t.x) > 0.8 ? 0 : 1, 0, Math.abs(t.x) > 0.8 ? 1 : 0);
+          u.addScaledVector(t, -u.dot(t)).normalize();
+          v.crossVectors(t, u);
+          const rx = rad[k][0] + (rad[k + 1][0] - rad[k][0]) * a;
+          const rz = rad[k][1] + (rad[k + 1][1] - rad[k][1]) * a;
+          for (let j = 0; j < RAD; j++) {
+            const th = j / RAD * Math.PI * 2, cs = Math.cos(th), sn = Math.sin(th), n = (i * RAD + j) * 3;
+            pos[n] = p.x + u.x * cs * rx + v.x * sn * rz;
+            pos[n + 1] = p.y + u.y * cs * rx + v.y * sn * rz;
+            pos[n + 2] = p.z + u.z * cs * rx + v.z * sn * rz;
+            const c = paint(s, sn);
+            clr[n] = c.r; clr[n + 1] = c.g; clr[n + 2] = c.b;
+          }
+        }
+        geo.attributes.position.needsUpdate = geo.attributes.color.needsUpdate = true;
+        geo.computeVertexNormals();
+      };
+    }
+
+    function init3D() {
+      const canvas = document.getElementById('stage3d');
+
+      // Sin Three.js o sin WebGL: aviso en el escenario y el resto de la app sigue viva
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'default' });
+      } catch (e) {
+        document.getElementById('offlineThreeMsg').classList.add('show');
+        return;
+      }
+      threeReady = true;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.outputEncoding = THREE.sRGBEncoding;
+
+      scene = new THREE.Scene();
+
+      camera = new THREE.PerspectiveCamera(36, 1, 0.1, 30);
+
+      // 3-Point Studio Lighting
+      const hemi = new THREE.HemisphereLight(0xF0F4FF, 0x263042, 0.72);
+      scene.add(hemi);
+
+      const key = new THREE.DirectionalLight(0xFFF6EC, 1.05);
+      key.position.set(2.4, 4.2, 2.8);
+      key.castShadow = true;
+      key.shadow.mapSize.set(1024, 1024);
+      key.shadow.camera.near = 0.5;
+      key.shadow.camera.far = 10;
+      key.shadow.camera.left = -2;
+      key.shadow.camera.right = 2;
+      key.shadow.camera.top = 2.6;
+      key.shadow.camera.bottom = -1.2;
+      key.shadow.bias = -0.0005;
+      scene.add(key);
+
+      const rim = new THREE.DirectionalLight(0x8B6CFF, 0.85);
+      rim.position.set(-2.5, 2.6, -2.4);
+      scene.add(rim);
+
+      // Studio Floor + Exercise Mat
+      const floorGeo = new THREE.CircleGeometry(3.2, 48);
+      const floorMat = new THREE.MeshStandardMaterial({ color: 0x221E3A, roughness: 0.92, metalness: 0.04 });
+      const floor = new THREE.Mesh(floorGeo, floorMat);
+      floor.rotation.x = -Math.PI / 2;
+      floor.receiveShadow = true;
+      scene.add(floor);
+
+      const matGroup = new THREE.Group();
+      const matGeo = new THREE.BoxGeometry(1.15, 0.012, 1.55);
+      const matMat = new THREE.MeshStandardMaterial({ color: 0x3A2F66, roughness: 0.9 });
+      const matMesh = new THREE.Mesh(matGeo, matMat);
+      matMesh.position.y = 0.006;
+      matMesh.receiveShadow = true;
+      matGroup.add(matMesh);
+      // Foot reference strips
+      const stripMat = new THREE.MeshBasicMaterial({ color: 0xFF6B1A, transparent: true, opacity: 0.85 });
+      [-0.17, 0.17].forEach(x => {
+        const st = new THREE.Mesh(new THREE.PlaneGeometry(0.03, 0.34), stripMat);
+        st.rotation.x = -Math.PI / 2;
+        st.position.set(x, 0.013, 0.02);
+        matGroup.add(st);
+      });
+      scene.add(matGroup);
+
+      // Build Solid Modern Athletic Figure
+      athlete = buildAthlete();
+      scene.add(athlete.root);
+
+      // Build 3D Props (Kettlebell 6 KG, Chair, Studio Wall, Error Ring)
+      props = buildProps();
+      scene.add(props.kettlebell);
+      scene.add(props.chair);
+      scene.add(props.wall);
+      scene.add(props.guides);
+      scene.userData = { floorMat };
+
+      setupOrbitControls(canvas);
+      syncTheme3D();
+      requestAnimationFrame(tick3D);
+    }
+
+    function syncTheme3D() {
+      if (!threeReady || !scene || !scene.userData || !scene.userData.floorMat) return;
+      const isLight = state.theme === 'light';
+      scene.userData.floorMat.color.setHex(isLight ? 0xD9CCF5 : 0x221E3A);
+    }
+
+    function buildAthlete() {
+      PAL = {
+        skin: col('#D08A60'), shirt: col('#FFF8EC'), short: col('#2B3FB5'), sock: col('#FFF8EC'),
+        shoe: col('#FF5A0A'), sole: col('#FFFFFF'), hair: col('#241A15'),
+        muscle: col('#A23BFF'), second: col('#00E5C3'), bad: col('#FF1F4B')
+      };
+      const root = new THREE.Group();
+
+      // Esqueleto invisible: da la posición de cada articulación
+      const pelvisGroup = new THREE.Group(), coreGroup = new THREE.Group(), chestGroup = new THREE.Group(), headGroup = new THREE.Group();
+      root.add(pelvisGroup);
+      pelvisGroup.add(coreGroup);
+      coreGroup.add(chestGroup);
+      chestGroup.add(headGroup);
+      coreGroup.position.set(0, 0.09, 0);
+      chestGroup.position.set(0, 0.20, 0);
+      headGroup.position.set(0, 0.29, 0);
+      const socket = (parent, x, y) => { const o = new THREE.Object3D(); o.position.set(x, y, 0); parent.add(o); return o; };
+      const sockets = {
+        hipL: socket(pelvisGroup, -0.09, -0.015), hipR: socket(pelvisGroup, 0.09, -0.015),
+        shL: socket(chestGroup, -0.19, 0.215), shR: socket(chestGroup, 0.19, 0.215)
+      };
+
+      // Cabeza con cara
+      const head = new THREE.Group();
+      head.position.set(0, 0.137, 0);
+      headGroup.add(head);
+      const skinM = mat(PAL.skin), hairM = mat(PAL.hair, 0.95), dark = mat(col('#1B1412'), 0.4), white = mat(col('#F4F1EC'), 0.35);
+      addMesh(head, new THREE.SphereGeometry(0.1, 36, 28), skinM).scale.set(0.9, 1.12, 0.96);
+      addMesh(head, new THREE.SphereGeometry(0.066, 24, 20), skinM, 0, -0.05, 0.022).scale.set(1.02, 0.86, 1.05);
+      const hair = addMesh(head, new THREE.SphereGeometry(0.106, 36, 24, 0, Math.PI * 2, 0, Math.PI * 0.5), hairM, 0, 0.012, -0.008);
+      hair.scale.set(0.93, 1.13, 1.0);
+      hair.rotation.x = -0.5;
+      [-1, 1].forEach((k) => {
+        addMesh(head, new THREE.SphereGeometry(0.015, 16, 12), white, k * 0.033, 0.008, 0.084).scale.set(1.2, 0.8, 0.6);
+        addMesh(head, new THREE.SphereGeometry(0.0075, 12, 10), dark, k * 0.033, 0.008, 0.094);
+        addMesh(head, new THREE.BoxGeometry(0.034, 0.008, 0.01), hairM, k * 0.034, 0.034, 0.091).rotation.z = -k * 0.08;
+        addMesh(head, new THREE.SphereGeometry(0.022, 16, 12), skinM, k * 0.09, -0.004, -0.004).scale.set(0.5, 1.2, 0.85);
+      });
+      addMesh(head, new THREE.SphereGeometry(0.015, 16, 12), skinM, 0, -0.02, 0.097).scale.set(0.9, 1.25, 1);
+      addMesh(head, new THREE.BoxGeometry(0.036, 0.007, 0.008), mat(col('#8A4A3C')), 0, -0.056, 0.087);
+
+      // Manos: puño que rodea el asa o el respaldo (origen = lo que agarra) y palma abierta
+      const hands = [-1, 1].map((k) => {
+        const g = new THREE.Group(), fist = new THREE.Group(), open = new THREE.Group();
+        [-0.024, -0.008, 0.008, 0.024].forEach((dx) => {
+          const f = addMesh(fist, new THREE.TorusGeometry(0.026, 0.0095, 10, 24, Math.PI * 1.65), skinM, dx, 0, 0);
+          f.rotation.set(0, Math.PI / 2, -0.35);
+          addMesh(open, new THREE.CylinderGeometry(0.0085, 0.0095, 0.055, 10), skinM, dx * 0.95, -0.04, 0);
+          addMesh(open, new THREE.SphereGeometry(0.0085, 10, 8), skinM, dx * 0.95, -0.068, 0);
+        });
+        addMesh(fist, new THREE.SphereGeometry(0.032, 18, 14), skinM, 0, 0.033, -0.004).scale.set(1.05, 1.1, 0.78);
+        addMesh(fist, new THREE.SphereGeometry(0.013, 12, 10), skinM, -k * 0.036, 0.004, 0.02).scale.set(1, 1.7, 1);
+        addMesh(open, new THREE.SphereGeometry(0.036, 18, 14), skinM, 0, 0.006, 0).scale.set(1.0, 1.1, 0.45);
+        addMesh(open, new THREE.SphereGeometry(0.012, 12, 10), skinM, -k * 0.04, 0, 0).scale.set(1, 2.1, 1);
+        g.add(fist, open);
+        g.userData = { fist, open };
+        root.add(g);
+        return g;
+      });
+
+      // Tenis
+      const shoes = [0, 1].map(() => {
+        const g = new THREE.Group();
+        makeTube(g, 5)([V(0, 0.07, -0.068), V(0, 0.07, -0.04), V(0, 0.072, 0.03), V(0, 0.048, 0.11), V(0, 0.042, 0.168)],
+          [[0.001, 0.001], [0.05, 0.045], [0.052, 0.046], [0.052, 0.03], [0.001, 0.001]], () => PAL.shoe);
+        makeTube(g, 5)([V(0, 0.02, -0.078), V(0, 0.02, -0.05), V(0, 0.02, 0.04), V(0, 0.02, 0.14), V(0, 0.022, 0.18)],
+          [[0.001, 0.001], [0.056, 0.022], [0.058, 0.022], [0.056, 0.022], [0.001, 0.001]], () => PAL.sole);
+        root.add(g);
+        return g;
+      });
+
+      const tubes = {
+        torso: makeTube(root, 8), neck: makeTube(root, 3),
+        legs: [makeTube(root, 8), makeTube(root, 8)], arms: [makeTube(root, 8), makeTube(root, 8)]
+      };
+
+      return {
+        root, pelvisGroup, coreGroup, chestGroup, headGroup, sockets, hands, shoes, tubes,
+        L: { thigh: 0.43, shin: 0.42, upperArm: 0.29, forearm: 0.265 },
+        joints: {}, anchors: {}
+      };
+    }
+
+    function buildProps() {
+      // 1. Pesa rusa de 6 kg con el hueco del asa visible. Origen = donde se agarra
+      const kettlebell = new THREE.Group();
+      const iron = mat(col('#2B2E38'), 0.45, { metalness: 0.55 }), steel = mat(col('#8D95A8'), 0.3, { metalness: 0.75 });
+      addMesh(kettlebell, new THREE.SphereGeometry(0.105, 40, 30), iron, 0, -0.165, 0).scale.set(1, 0.95, 1);
+      addMesh(kettlebell, new THREE.CylinderGeometry(0.066, 0.066, 0.02, 32), iron, 0, -0.258, 0);
+      const handle = new THREE.CatmullRomCurve3([V(-0.062, -0.095, 0), V(-0.092, -0.035, 0), V(-0.068, 0, 0), V(0, 0.002, 0), V(0.068, 0, 0), V(0.092, -0.035, 0), V(0.062, -0.095, 0)]);
+      addMesh(kettlebell, new THREE.TubeGeometry(handle, 48, 0.017, 16), steel);
+      const stamp = document.createElement('canvas');
+      stamp.width = 128; stamp.height = 64;
+      const ctx = stamp.getContext('2d');
+      ctx.fillStyle = '#FFFFFF'; ctx.font = '800 40px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('6 KG', 64, 46);
+      const stampMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(stamp), transparent: true });
+      [0, 1, 2, 3].forEach((i) => {
+        const a = i * Math.PI / 2;
+        const d = addMesh(kettlebell, new THREE.PlaneGeometry(0.1, 0.05), stampMat, Math.sin(a) * 0.1065, -0.165, Math.cos(a) * 0.1065);
+        d.rotation.y = a;
+      });
+
+      // 2. Silla firme de madera
+      const chair = new THREE.Group();
+      const woodMat = mat(col('#D0813F'), 0.6);
+      const frameMat = mat(col('#3A3A48'), 0.5, { metalness: 0.4 });
+      addMesh(chair, new THREE.BoxGeometry(0.46, 0.04, 0.44), woodMat, 0, 0.46, 0).receiveShadow = true;
+      addMesh(chair, new THREE.BoxGeometry(0.46, 0.2, 0.036), woodMat, 0, 0.80, -0.20);
+      [[-0.20, -0.20, 0.90], [0.20, -0.20, 0.90], [-0.20, 0.19, 0.46], [0.20, 0.19, 0.46]].forEach(([x, z, h]) => {
+        addMesh(chair, new THREE.CylinderGeometry(0.018, 0.015, h, 10), frameMat, x, h / 2, z);
+      });
+
+      // 3. Pared (flexiones)
+      const wall = new THREE.Group();
+      const wallPlane = new THREE.Mesh(
+        new THREE.BoxGeometry(1.5, 2.05, 0.06),
+        new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85, transparent: true, opacity: 0.52 })
+      );
+      wallPlane.position.set(0, 1.025, 0);
+      wallPlane.receiveShadow = true;
+      wall.add(wallPlane);
+      const wallEdge = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.03, 0.07), new THREE.MeshBasicMaterial({ color: 0xF97316 }));
+      wallEdge.position.set(0, 2.05, 0);
+      wall.add(wallEdge);
+
+      // 4. Guías: línea de espalda, recorrido de la pesa y flecha de cadera
+      const guides = new THREE.Group();
+      const flat = (color, opacity) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthTest: false });
+      const spine = new THREE.Mesh(new THREE.BufferGeometry(), flat(0xB8F23D, 0.95));
+      spine.frustumCulled = false;
+      guides.add(spine);
+      const dots = Array.from({ length: 12 }, () => {
+        const d = new THREE.Mesh(new THREE.SphereGeometry(0.009, 10, 8), flat(0xFFB35C, 0.85));
+        guides.add(d);
+        return d;
+      });
+      const arrow = new THREE.ArrowHelper(V(0, 0, -1), V(0, 0, 0), 0.2, 0xFFB35C, 0.07, 0.06);
+      [arrow.line.material, arrow.cone.material].forEach((m) => { m.depthTest = false; });
+      guides.add(arrow);
+
+      return { kettlebell, chair, wall, guides, spine, dots, arrow };
+    }
+
+    // 2-Bone Analytical 3D Inverse Kinematics
+    function solveIK2Bone(root, target, l1, l2, poleHint) {
+      const toTarget = new THREE.Vector3().subVectors(target, root);
+      const rawDist = toTarget.length();
+      const minD = Math.abs(l1 - l2) + 0.004;
+      const maxD = l1 + l2 - 0.004;
+      const d = Math.max(minD, Math.min(maxD, rawDist));
+      const dir = rawDist > 1e-5 ? toTarget.clone().normalize() : new THREE.Vector3(0, -1, 0);
+
+      const cosAngle = Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)));
+      const sinAngle = Math.sqrt(Math.max(0, 1 - cosAngle * cosAngle));
+
+      const bendAxis = poleHint.clone().sub(dir.clone().multiplyScalar(poleHint.dot(dir)));
+      if (bendAxis.lengthSq() < 1e-6) bendAxis.set(0, 0, 1);
+      bendAxis.normalize();
+
+      return root.clone()
+        .addScaledVector(dir, l1 * cosAngle)
+        .addScaledVector(bendAxis, l1 * sinAngle);
+    }
+
+    /* ============================================================
+       6. POSE SOLVER FOR ALL 12 EXERCISES (CORRECT + ERROR)
+       ============================================================ */
+    function smoothEase(t) {
+      return 0.5 - 0.5 * Math.cos(Math.PI * Math.max(0, Math.min(1, t)));
+    }
+
+    // Shaped repetition wave with natural micro-pause at peak effort (0..1 -> 0..1..0)
+    function repWave(u) {
+      // 0..0.44 going in, 0.44..0.56 brief control pause, 0.56..1.0 returning
+      if (u < 0.44) return smoothEase(u / 0.44);
+      if (u < 0.56) return 1.0;
+      return 1.0 - smoothEase((u - 0.56) / 0.44);
+    }
+
+    // Objetivos de la postura en el punto u (0..1) de la repetición. No toca la escena.
+    function poseTargets(ex, u, err) {
+      const w = repWave(u);
+
+      // Default standing posture
+      let pelX = 0, pelY = 0.89, pelZ = 0;
+      let pelPitch = 0, corePitch = 0, chestPitch = 0, torsoYaw = 0, torsoRoll = 0, headPitch = 0;
+      let footL = new THREE.Vector3(-0.145, 0.0, 0.02);
+      let footR = new THREE.Vector3( 0.145, 0.0, 0.02);
+      let handL = new THREE.Vector3(-0.24, 0.84, 0.06);
+      let handR = new THREE.Vector3( 0.24, 0.84, 0.06);
+      let elbowPoleL = new THREE.Vector3(-0.6, -0.2, -0.8);
+      let elbowPoleR = new THREE.Vector3( 0.6, -0.2, -0.8);
+      let kneePoleL = new THREE.Vector3(-0.08, 0.0, 1.0);
+      let kneePoleR = new THREE.Vector3( 0.08, 0.0, 1.0);
+      let showKB = false;
+      let grip = []; // manos que sujetan la pesa
+      let kbPos = new THREE.Vector3(0, 0.7, 0.2);
+      let kbRot = new THREE.Euler(0, 0, 0);
+      let showChair = false;
+      let chairPos = new THREE.Vector3(0, 0, -0.45);
+      let chairYaw = 0;
+      let showWall = false;
+      let wallZ = 0.70;
+
+      if (ex.id === 'warmup_shoulders') {
+        const ang = u * Math.PI * 2;
+        const r = err ? 0.18 : 0.26;
+        const shLift = err ? 0.14 : 0;
+        handL.set(-0.34, 1.18 + Math.sin(ang) * r + shLift, 0.05 + Math.cos(ang) * r);
+        handR.set( 0.34, 1.18 + Math.sin(ang) * r + shLift, 0.05 + Math.cos(ang) * r);
+        if (err) corePitch = -0.18;
+      }
+      else if (ex.id === 'warmup_hinge') {
+        const hinge = w * 0.72;
+        pelZ = -0.18 * w;
+        pelY = 0.89 - 0.06 * w;
+        pelPitch = hinge;
+        corePitch = err ? 0.42 * w : 0.02;
+        chestPitch = err ? 0.32 * w : 0.02;
+        headPitch = -hinge * 0.35;
+        if (err) { pelZ = -0.05 * w; pelY = 0.89 - 0.14 * w; }
+        handL.set(-0.18, pelY + 0.08, pelZ + 0.04);
+        handR.set( 0.18, pelY + 0.08, pelZ + 0.04);
+      }
+      else if (ex.id === 'warmup_march') {
+        const liftL = Math.max(0, Math.sin(u * Math.PI * 2));
+        const liftR = Math.max(0, -Math.sin(u * Math.PI * 2));
+        const maxH = err ? 0.36 : 0.20;
+        footL.set(-0.14, liftL * maxH, 0.02 + liftL * 0.12);
+        footR.set( 0.14, liftR * maxH, 0.02 + liftR * 0.12);
+        handL.set(-0.24, 0.94 + liftR * 0.14, 0.06 + liftR * 0.18 - liftL * 0.10);
+        handR.set( 0.24, 0.94 + liftL * 0.14, 0.06 + liftL * 0.18 - liftR * 0.10);
+        if (err) corePitch = -0.22 * (liftL + liftR);
+      }
+      else if (ex.id === 'kb_deadlift') {
+        showKB = true; showChair = true; grip = ['L', 'R'];
+        chairPos.set(-0.62, 0, -0.18); chairYaw = 0.3; // del lado contrario a la cámara de perfil
+        const hinge = w * 1.05;
+        pelZ = err ? -0.06 * w : -0.22 * w;
+        pelY = err ? 0.89 - 0.05 * w : 0.89 - 0.12 * w;
+        pelPitch = err ? hinge * 0.52 : hinge;
+        corePitch = err ? 0.56 * w : 0.02;
+        chestPitch = err ? 0.38 * w : 0.02;
+        headPitch = -hinge * 0.28;
+        const kbY = 0.90 - 0.37 * w;
+        const kbZ = err ? 0.16 + 0.26 * w : 0.165 + 0.035 * w;
+        kbPos.set(0, kbY, kbZ);
+        handL.set(-0.045, kbY, kbZ);
+        handR.set( 0.045, kbY, kbZ);
+      }
+      else if (ex.id === 'kb_chest_press') {
+        showKB = true; grip = ['L', 'R'];
+        const push = w;
+        const kbZ = 0.22 + push * (err ? 0.06 : 0.28);
+        const kbY = err ? 1.18 - push * 0.14 : 1.24;
+        if (err) { corePitch = -0.22 * push; pelZ = 0.06 * push; }
+        kbPos.set(0, kbY, kbZ);
+        kbRot.set(0.35 * push, 0, 0);
+        handL.set(-0.075, kbY - 0.03, kbZ);
+        handR.set( 0.075, kbY - 0.03, kbZ);
+        elbowPoleL.set(-0.85, -0.35, -0.4);
+        elbowPoleR.set( 0.85, -0.35, -0.4);
+      }
+      else if (ex.id === 'wall_pushup') {
+        showWall = true; wallZ = 0.68;
+        footL.set(-0.14, 0, -0.28);
+        footR.set( 0.14, 0, -0.28);
+        const leanBase = 0.30;
+        const lean = leanBase + w * 0.24;
+        pelPitch = lean;
+        pelZ = -0.28 + Math.sin(lean) * 0.88;
+        pelY = Math.cos(lean) * 0.89;
+        if (err) {
+          pelZ += 0.14 * w; // cadera hundida: baja además de irse hacia la pared
+          pelY -= 0.12 * w;
+          corePitch = -0.30 * w;
+        }
+        handL.set(-0.24, 1.26, wallZ - 0.05);
+        handR.set( 0.24, 1.26, wallZ - 0.05);
+        elbowPoleL.set(err ? -1.0 : -0.7, err ? 0.55 : -0.55, -0.5);
+        elbowPoleR.set(err ?  1.0 :  0.7, err ? 0.55 : -0.55, -0.5);
+      }
+      else if (ex.id === 'chair_squat') {
+        showKB = true; showChair = true; grip = ['L', 'R'];
+        chairPos.set(0, 0, -0.42); chairYaw = 0;
+        const dip = w;
+        pelY = 0.89 - 0.34 * dip;
+        pelZ = err ? 0.04 * dip : -0.25 * dip;
+        pelPitch = err ? 0.12 * dip : 0.34 * dip;
+        if (err) {
+          // Heels lifting / knees shooting forward
+          footL.set(-0.16, 0.03 * dip, 0.02);
+          footR.set( 0.16, 0.03 * dip, 0.02);
+        } else {
+          footL.set(-0.17, 0, 0.06);
+          footR.set( 0.17, 0, 0.06);
+        }
+        const kbY = pelY + 0.35;
+        const kbZ = pelZ + 0.24;
+        kbPos.set(0, kbY, kbZ);
+        handL.set(-0.075, kbY - 0.03, kbZ);
+        handR.set( 0.075, kbY - 0.03, kbZ);
+      }
+      else if (ex.id === 'kb_around_waist') {
+        showKB = true;
+        const theta = u * Math.PI * 2;
+        const rx = 0.27, rz = 0.23;
+        const kx = Math.sin(theta) * rx;
+        const kz = Math.cos(theta) * rz;
+        kbPos.set(kx, 0.95, kz);
+        grip = [kx >= 0 ? 'R' : 'L'];
+        kbRot.set(0, theta, 0);
+        if (err) {
+          pelX = -kx * 0.38;
+          torsoRoll = kx * 0.45;
+        }
+        // Smooth hand handoff front & back
+        if (kx >= 0) {
+          handR.copy(kbPos);
+          handL.set(-0.22, 0.92, kz > 0 ? 0.14 : -0.14);
+        } else {
+          handL.copy(kbPos);
+          handR.set(0.22, 0.92, kz > 0 ? 0.14 : -0.14);
+        }
+      }
+      else if (ex.id === 'kb_chair_row') {
+        showKB = true; showChair = true; grip = ['R'];
+        chairPos.set(-0.15, 0, 0.66); chairYaw = 0; // respaldo hacia el atleta, en z = 0.46
+        footL.set(-0.15, 0, 0.06);
+        footR.set( 0.15, 0, -0.14);
+        pelY = 0.85; pelZ = -0.12;
+        pelPitch = 0.56;
+        if (err) {
+          torsoYaw = 0.38 * w;
+          corePitch = 0.30;
+        }
+        // Left hand braced solidly on chair backrest
+        handL.set(-0.17, 0.915, 0.46);
+        // Right arm rows kettlebell to hip
+        const rowY = 0.75 + w * 0.23;
+        const rowZ = 0.18 - w * 0.24;
+        kbRot.set(0, Math.PI / 2, 0); // asa de frente a atrás
+        kbPos.set(0.26, rowY, rowZ);
+        handR.copy(kbPos);
+        elbowPoleR.set(0.3, 0.4, -0.9);
+      }
+      else if (ex.id === 'kb_suitcase_march') {
+        showKB = true; grip = ['R'];
+        const liftL = Math.max(0, Math.sin(u * Math.PI * 2));
+        const liftR = Math.max(0, -Math.sin(u * Math.PI * 2));
+        footL.set(-0.14, liftL * 0.16, 0.02 + liftL * 0.08);
+        footR.set( 0.14, liftR * 0.16, 0.02 + liftR * 0.08);
+        if (err) {
+          torsoRoll = -0.24; // Leaning toward the kettlebell side!
+          pelX = -0.05;
+        }
+        const kx = err ? 0.34 : 0.27;
+        const ky = err ? 0.81 : 0.865;
+        kbRot.set(0, Math.PI / 2, 0);
+        kbPos.set(kx, ky, 0.02);
+        handR.copy(kbPos);
+        handL.set(-0.28, 0.92, 0.06);
+      }
+      else if (ex.id === 'cool_chest_open') {
+        const open = w;
+        handL.set(-0.24 - open * 0.36, 1.18 + open * 0.06, 0.20 - open * 0.30);
+        handR.set( 0.24 + open * 0.36, 1.18 + open * 0.06, 0.20 - open * 0.30);
+        chestPitch = -0.08 * open;
+        if (err) { corePitch = -0.26 * open; pelZ = 0.09 * open; }
+      }
+      else if (ex.id === 'cool_chair_stretch') {
+        showChair = true;
+        chairPos.set(0, 0, 0.57); chairYaw = 0; // respaldo hacia el atleta, en z = 0.37
+        const st = 0.65 + 0.35 * w;
+        footL.set(-0.16, 0, -0.26);
+        footR.set( 0.16, 0, -0.26);
+        pelY = 0.87 - 0.06 * st;
+        pelZ = -0.26 - 0.12 * st;
+        pelPitch = 0.92 * st;
+        headPitch = err ? -0.65 : -0.12;
+        handL.set(-0.18, 0.91, 0.37);
+        handR.set( 0.18, 0.91, 0.37);
+      }
+
+      return {
+        pelX, pelY, pelZ, pelPitch, corePitch, chestPitch, torsoYaw, torsoRoll, headPitch,
+        footL, footR, handL, handR, elbowPoleL, elbowPoleR, kneePoleL, kneePoleR,
+        showKB, grip, kbPos, kbRot, showChair, chairPos, chairYaw, showWall, wallZ
+      };
+    }
+
+    const sameZone = { lowBack: [2.4, 4.6, 1, 0.4], glutes: [0.6, 2.8, 1, 0.25], core: [2.4, 4.6, -1, 0.35], chest: [4.5, 6.3, -1, 0.25] };
+    // Cuánto pertenece un punto del torso a una zona (sn > 0 es la espalda)
+    function zoneWeight(zone, s, sn) {
+      if (zone === 'shoulders') return s > 5.2 && s < 6.6 ? 1 : 0;
+      const [from, to, side, edge] = sameZone[zone];
+      return s > from && s < to ? Math.max(0, Math.min(1, (sn * side - edge) * 3)) : 0;
+    }
+
+    function updatePose(ex, phaseSec) {
+      const u = (phaseSec % ex.cycleSec) / ex.cycleSec;
+      const w = repWave(u);
+      const err = showErrorMode;
+      const t = poseTargets(ex, u, err);
+      const { handL, handR, kbPos, grip } = t;
+
+      athlete.pelvisGroup.position.set(t.pelX, t.pelY, t.pelZ);
+      athlete.pelvisGroup.rotation.set(t.pelPitch, t.torsoYaw * 0.3, t.torsoRoll * 0.4);
+      athlete.coreGroup.rotation.set(t.corePitch, t.torsoYaw * 0.4, t.torsoRoll * 0.6);
+      athlete.chestGroup.rotation.set(t.chestPitch, t.torsoYaw * 0.3, 0);
+      athlete.headGroup.rotation.set(t.headPitch, 0, 0);
+      athlete.root.updateMatrixWorld(true);
+
+      const world = (o) => o.getWorldPosition(V(0, 0, 0));
+      const { sockets, L, tubes, hands, shoes, pelvisGroup: pelvis, coreGroup: core, chestGroup: chest, headGroup: neckG } = athlete;
+      const hipL = world(sockets.hipL), hipR = world(sockets.hipR);
+      const shL = world(sockets.shL), shR = world(sockets.shR);
+
+      // Ninguna mano más lejos de lo que mide el brazo (si no, se estira); la pesa la acompaña
+      const maxArm = L.upperArm + L.forearm - 0.004;
+      const pull = V(0, 0, 0);
+      [['L', handL, shL], ['R', handR, shR]].forEach(([side, hand, sh]) => {
+        const off = hand.clone().sub(sh);
+        if (off.length() <= maxArm) return;
+        const fixed = off.setLength(maxArm).add(sh);
+        if (grip.includes(side)) pull.addScaledVector(fixed.clone().sub(hand), 1 / grip.length);
+        hand.copy(fixed);
+      });
+      kbPos.add(pull);
+
+      const ankleL = t.footL.clone().add(V(0, 0.065, -0.01));
+      const ankleR = t.footR.clone().add(V(0, 0.065, -0.01));
+      const kneeL = solveIK2Bone(hipL, ankleL, L.thigh, L.shin, t.kneePoleL);
+      const kneeR = solveIK2Bone(hipR, ankleR, L.thigh, L.shin, t.kneePoleR);
+      const elbowL = solveIK2Bone(shL, handL, L.upperArm, L.forearm, t.elbowPoleL);
+      const elbowR = solveIK2Bone(shR, handR, L.upperArm, L.forearm, t.elbowPoleR);
+      athlete.joints = { shL, shR, elbowL, elbowR, handL, handR, hipL, hipR, kneeL, kneeR, ankleL, ankleR };
+
+      // Color: músculos que trabajan (violeta / turquesa) o la zona del error (rojo)
+      const pulse = 0.35 + 0.38 * w;
+      const tint = (base, weight) => {
+        let out = base;
+        if (err) {
+          const k = weight(ex.errZone);
+          if (k > 0) out = out.clone().lerp(PAL.bad, k * 0.85);
+        } else if (state.musclesOn) {
+          [[ex.muscles.core, PAL.second], [ex.muscles.primary, PAL.muscle]].forEach(([zones, color]) => {
+            const k = Math.max(0, ...zones.map(weight));
+            if (k > 0) out = out.clone().lerp(color, k * pulse * (color === PAL.second ? 0.55 : 1));
+          });
+        }
+        return out;
+      };
+
+      // Torso continuo; con error de espalda redondeada la columna se curva de verdad
+      const at = (o, y, z = 0) => o.localToWorld(V(0, y, z));
+      const coreQ = core.getWorldQuaternion(new THREE.Quaternion());
+      const backDir = V(0, 0, -1).applyQuaternion(coreQ);
+      const hump = err ? Math.max(0, t.corePitch) * 0.1 : 0;
+      const P = at(pelvis, 0);
+      const W = at(core, 0.02).addScaledVector(backDir, hump * 0.5);
+      const M = at(core, 0.11).addScaledVector(backDir, hump);
+      const Ch = at(chest, 0).addScaledVector(backDir, hump * 0.7);
+      const Sh = at(chest, 0.19);
+      const lateral = (o) => V(1, 0, 0).applyQuaternion(o.getWorldQuaternion(new THREE.Quaternion()));
+      tubes.torso([at(pelvis, -0.1), at(pelvis, -0.055), P, W, M, Ch, Sh, at(chest, 0.29)],
+        [[0.02, 0.02], [0.14, 0.09], [0.162, 0.112], [0.13, 0.095], [0.146, 0.103], [0.176, 0.118], [0.175, 0.098], [0.045, 0.045]],
+        (s, sn) => tint(s < 2.55 ? PAL.short : PAL.shirt, (zone) => (zone in sameZone || zone === 'shoulders' ? zoneWeight(zone, s, sn) : 0)),
+        [lateral(pelvis), lateral(chest)]);
+
+      tubes.neck([at(chest, 0.24), at(neckG, 0), at(neckG, 0.085)], [[0.05, 0.05], [0.047, 0.047], [0.046, 0.046]],
+        () => tint(PAL.skin, (zone) => (zone === 'neck' ? 1 : 0)));
+
+      const mix = (a, b, k) => a.clone().lerp(b, k);
+      const chestSide = lateral(chest);
+      [[shL, elbowL, handL, -1], [shR, elbowR, handR, 1]].forEach(([sh, el, hand, k], i) => {
+        tubes.arms[i]([sh.clone().addScaledVector(chestSide, -k * 0.06), sh, mix(sh, el, 0.45), mix(sh, el, 0.86), el, mix(el, hand, 0.22), mix(el, hand, 0.66), hand.clone()],
+          [[0.02, 0.02], [0.054, 0.056], [0.048, 0.048], [0.038, 0.038], [0.039, 0.039], [0.043, 0.041], [0.03, 0.029], [0.023, 0.022]],
+          (s) => tint(s < 2.5 ? PAL.shirt : PAL.skin, (zone) => (zone === 'shoulders' && s < 2.5 ? 1 : 0)));
+
+        // Mano: puño (orientado con el asa) o palma abierta
+        const hg = hands[i];
+        const gripping = grip.includes(k < 0 ? 'L' : 'R');
+        const flatHand = !gripping && (ex.id === 'wall_pushup' || ex.id === 'cool_chest_open');
+        hg.userData.fist.visible = !flatHand;
+        hg.userData.open.visible = flatHand;
+        hg.position.copy(hand);
+        if (flatHand && ex.id === 'wall_pushup') hg.quaternion.setFromAxisAngle(V(1, 0, 0), Math.PI);
+        else {
+          hg.quaternion.setFromUnitVectors(V(0, 1, 0), el.clone().sub(hand).normalize());
+          if (gripping) hg.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), t.kbRot.y));
+        }
+      });
+
+      [[hipL, kneeL, ankleL], [hipR, kneeR, ankleR]].forEach(([hip, knee, ankle], i) => {
+        tubes.legs[i]([hip.clone().add(V(0, 0.04, 0)), mix(hip, knee, 0.14), mix(hip, knee, 0.55), mix(hip, knee, 0.9), knee, mix(knee, ankle, 0.25), mix(knee, ankle, 0.68), ankle],
+          [[0.04, 0.04], [0.085, 0.09], [0.071, 0.074], [0.05, 0.052], [0.051, 0.052], [0.056, 0.06], [0.037, 0.04], [0.032, 0.034]],
+          (s) => tint(s < 2.1 ? PAL.short : s < 6.35 ? PAL.skin : PAL.sock,
+            (zone) => (zone === 'knees' && s > 2.8 && s < 5.2 ? 1 : 0)));
+      });
+      shoes[0].position.copy(t.footL);
+      shoes[1].position.copy(t.footR);
+
+      props.kettlebell.visible = t.showKB;
+      if (t.showKB) {
+        props.kettlebell.position.copy(kbPos);
+        props.kettlebell.rotation.copy(t.kbRot);
+      }
+      props.chair.visible = t.showChair;
+      if (t.showChair) {
+        props.chair.position.copy(t.chairPos);
+        props.chair.rotation.y = t.chairYaw;
+      }
+      props.wall.visible = t.showWall;
+      if (t.showWall) props.wall.position.set(0, 0, t.wallZ);
+
+      // Guías
+      const backOf = (o) => V(0, 0, -1).applyQuaternion(o.getWorldQuaternion(new THREE.Quaternion()));
+      const spineCurve = new THREE.CatmullRomCurve3([[P, pelvis], [W, pelvis], [M, core], [Ch, core], [Sh, chest]]
+        .map(([p, o]) => p.clone().addScaledVector(backOf(o), 0.15)));
+      props.spine.visible = !!ex.spineLine;
+      if (ex.spineLine) {
+        props.spine.geometry.dispose();
+        props.spine.geometry = new THREE.TubeGeometry(spineCurve, 32, 0.008, 8);
+        props.spine.material.color.set(err ? 0xFF3B5C : 0xB8F23D);
+      }
+
+      // Recorrido de la pesa: de dónde a dónde va (o el círculo completo en la cintura)
+      const circle = ex.id === 'kb_around_waist';
+      let path = [];
+      if (t.showKB) path = props.dots.map((d, i) => poseTargets(ex, circle ? i / props.dots.length : (i / (props.dots.length - 1)) * 0.44, err).kbPos);
+      const moves = path.length > 0 && (circle || path[0].distanceTo(path[path.length - 1]) > 0.08);
+      props.dots.forEach((d, i) => {
+        d.visible = moves;
+        if (moves) d.position.copy(path[i]).add(V(0, -0.165, 0)); // por el centro de la pesa
+      });
+
+      const down = u < 0.44;
+      props.arrow.visible = !!ex.hipArrow && !err && (down || u > 0.56);
+      props.arrow.setDirection(V(0, 0, down ? -1 : 1));
+      props.arrow.position.copy(P).add(V(0.19, -0.02, down ? -0.16 : -0.36));
+
+      athlete.anchors = {
+        back: spineCurve.getPoint(0.55),
+        hip: P.clone().addScaledVector(backOf(pelvis), 0.12),
+        chest: at(chest, 0.1, 0.14),
+        core: at(core, 0.08, 0.12),
+        head: at(neckG, 0.2),
+        shoulders: shR.clone().add(V(0, 0.03, 0)),
+        elbow: elbowR.clone(),
+        hands: handR.clone(),
+        handL: handL.clone(),
+        knee: kneeR.clone().add(V(0.04, 0, 0.03)),
+        feet: t.footR.clone().add(V(0.02, 0.05, 0)),
+        bell: kbPos.clone().add(V(0, -0.165, 0))
+      };
+
+      // Sync Breathing UI directly to the SAME master clock
+      updateBreathingUI(ex, phaseSec);
+    }
+
+    // Fase de respiración en el segundo "sec" del reloj de la animación
+    const BREATH_TXT = {
+      hinge: [['INHALA al bajar', 'Bajada lenta y controlada'], ['PAUSA breve', 'Aprieta abdomen y glúteos'], ['EXHALA al subir', 'Suelta el aire en el esfuerzo']],
+      open:  [['INHALA al abrir', 'Abre el pecho sin prisa'], ['PAUSA breve', 'Siente el estiramiento'], ['EXHALA al cerrar', 'Suelta los brazos al frente']],
+      push:  [['EXHALA en el esfuerzo', 'Empuja o jala con control'], ['PAUSA breve', 'Siente el músculo apretado'], ['INHALA al regresar', 'Vuelve despacio al inicio']]
+    };
+    function breathAt(ex, sec) {
+      if (ex.breathMode === 'steady') {
+        const bu = (sec % 6.4) / 6.4; // 3.2 s inhala / 3.2 s exhala
+        return bu < 0.5
+          ? { cls: 'inhale', label: 'INHALA suave (nariz)', hint: 'Abdomen firme · Ritmo parejo', fill: bu / 0.5 }
+          : { cls: 'exhale', label: 'EXHALA lento (boca)', hint: 'Sin contener el aire', fill: 1 - (bu - 0.5) / 0.5 };
+      }
+      const push = ex.breathMode === 'push';
+      const u = (sec % ex.cycleSec) / ex.cycleSec;
+      const seg = u < 0.44 ? 0 : (u < 0.56 ? 1 : 2);
+      const [label, hint] = BREATH_TXT[ex.breathMode][seg];
+      const cls = seg === 1 ? 'hold' : ((seg === 0) !== push ? 'inhale' : 'exhale');
+      let fill = seg === 0 ? u / 0.44 : (seg === 2 ? (u - 0.56) / 0.44 : 1);
+      if (seg === 1) fill = push ? 0.12 : 1;
+      else if (cls === 'exhale') fill = 1 - fill;
+      return { cls, label, hint, fill, seg };
+    }
+
+    const BREATH_COLOR = { inhale: 'var(--teal)', hold: '#EAB308', exhale: 'var(--accent)' };
+    function paintBreath(b, lbl, fill) {
+      lbl.textContent = b.label;
+      lbl.className = 'breath-phase-' + b.cls;
+      fill.style.width = `${b.fill * 100}%`;
+      fill.style.background = BREATH_COLOR[b.cls];
+    }
+
+    function updateBreathingUI(ex, sec) {
+      const b = showErrorMode ? { cls: 'bad', label: 'Así NO se hace', fill: 0 } : breathAt(ex, sec);
+      paintBreath(b, document.getElementById('breathLabel'), document.getElementById('breathFill'));
+      const hint = document.getElementById('breathHint');
+      hint.textContent = showErrorMode ? ex.avoid : (ex.steps ? ex.steps[b.seg] : b.hint);
+      hint.classList.toggle('small', showErrorMode);
+    }
+
+    /* Etiquetas sobre el cuerpo: cada una en el borde de su lado, para no taparlo */
+    const tagEls = [];
+    function placeTags(ex) {
+      const stage = document.getElementById('stageWrap');
+      const svg = document.getElementById('tagLines');
+      while (tagEls.length < 4) {
+        const el = stage.appendChild(Object.assign(document.createElement('div'), { className: 'tag' }));
+        const line = svg.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'line'));
+        tagEls.push({ el, line });
+      }
+      const W = stage.clientWidth, H = stage.clientHeight;
+      const project = (v) => { const p = v.clone().project(camera); return { x: (p.x + 1) / 2 * W, y: (1 - p.y) / 2 * H }; };
+      const center = project(athlete.joints.hipL.clone().add(athlete.joints.hipR).multiplyScalar(0.5)).x;
+      const sideways = Math.sin(camState.yaw);
+      const list = [];
+      tagEls.forEach((tg, i) => {
+        const spec = state.guidesOn && !hf.active && ex.tags[i];
+        const text = spec && spec[showErrorMode ? 2 : 1];
+        tg.el.style.display = tg.line.style.display = text ? '' : 'none';
+        if (!text) return;
+        const [at, , , front] = spec;
+        const a = project(athlete.anchors[at]);
+        // De perfil: lo de delante a un lado y lo de atrás al otro. De frente: según dónde caiga
+        const left = Math.abs(sideways) > 0.5 ? (front ? sideways > 0 : sideways < 0) : a.x < center;
+        if (tg.el.textContent !== text) tg.el.textContent = text;
+        tg.el.classList.toggle('bad', showErrorMode);
+        list.push({ tg, a, left, y: a.y });
+      });
+      [true, false].forEach((left) => {
+        let min = 62; // debajo de los botones del escenario
+        list.filter((t) => t.left === left).sort((p, q) => p.y - q.y).forEach((t) => {
+          t.y = Math.max(min, Math.min(H - 16, t.y));
+          min = t.y + 28;
+        });
+      });
+      list.forEach(({ tg, a, left, y }) => {
+        const half = tg.el.offsetWidth / 2 + 6;
+        const x = left ? half : W - half;
+        tg.el.style.left = x + 'px';
+        tg.el.style.top = y + 'px';
+        const color = showErrorMode ? '#FF3B5C' : '#B8F23D';
+        [['x1', a.x], ['y1', a.y], ['x2', x], ['y2', y], ['stroke', color]].forEach(([k, v]) => tg.line.setAttribute(k, v));
+      });
+    }
+
+    function tick3D(now) {
+      requestAnimationFrame(tick3D);
+      if (!threeReady || !pageVisible) { clockLast = now; return; }
+
+      const dt = Math.min(0.05, (now - clockLast) / 1000);
+      clockLast = now;
+      // En serie, el atleta va al mismo paso que la cuenta y la voz
+      if (hf.active && hf.stage === 'work') animPhase = hf.t * speedMult;
+      else if (hf.active ? !hf.paused : isPlaying) animPhase += dt * speedMult;
+      if (!hf.active && view !== 'train') return;
+      resize3D();
+
+      // Smooth camera interpolation
+      camState.yaw += (camState.targetYaw - camState.yaw) * 0.14;
+      camState.pitch += (camState.targetPitch - camState.pitch) * 0.14;
+      camState.dist += (camState.targetDist - camState.dist) * 0.14;
+
+      const cx = Math.sin(camState.yaw) * Math.cos(camState.pitch) * camState.dist;
+      const cy = camState.targetY + Math.sin(camState.pitch) * camState.dist;
+      const cz = Math.cos(camState.yaw) * Math.cos(camState.pitch) * camState.dist;
+      camera.position.set(cx, cy, cz);
+      camera.lookAt(0, camState.targetY, 0);
+
+      updatePose(EXERCISES[state.exIdx], animPhase);
+      props.guides.visible = state.guidesOn;
+      renderer.render(scene, camera);
+      placeTags(EXERCISES[state.exIdx]);
+    }
+
+    let lastW = 0, lastH = 0;
+    function resize3D() {
+      const canvas = document.getElementById('stage3d');
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      if (w < 10 || h < 10 || (w === lastW && h === lastH)) return;
+      lastW = w;
+      lastH = h;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+
+    // 1-Finger Orbit + 2-Finger Pinch Zoom + Tap to Pause/Play
+    function setupOrbitControls(canvas) {
+      const pointers = new Map();
+      let prevPinch = 0;
+      let moved = false;
+      let lastX = 0, lastY = 0;
+
+      canvas.addEventListener('pointerdown', (e) => {
+        canvas.setPointerCapture(e.pointerId);
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        moved = false;
+        lastX = e.clientX; lastY = e.clientY;
+        if (pointers.size === 2) {
+          const pts = Array.from(pointers.values());
+          prevPinch = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!pointers.has(e.pointerId)) return;
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pointers.size === 1) {
+          const dx = e.clientX - lastX;
+          const dy = e.clientY - lastY;
+          if (Math.hypot(dx, dy) > 4) moved = true;
+          camState.targetYaw -= dx * 0.011;
+          camState.targetPitch = Math.max(-0.08, Math.min(0.62, camState.targetPitch + dy * 0.007));
+          lastX = e.clientX; lastY = e.clientY;
+        } else if (pointers.size === 2) {
+          moved = true;
+          const pts = Array.from(pointers.values());
+          const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          if (prevPinch > 0) {
+            camState.targetDist = Math.max(2.1, Math.min(4.4, camState.targetDist - (dist - prevPinch) * 0.006));
+          }
+          prevPinch = dist;
+        }
+      });
+
+      function onUp(e) {
+        if (!moved && pointers.size === 1) {
+          togglePlay();
+        }
+        pointers.delete(e.pointerId);
+        prevPinch = 0;
+      }
+      canvas.addEventListener('pointerup', onUp);
+      canvas.addEventListener('pointercancel', onUp);
+
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        camState.targetDist = Math.max(2.1, Math.min(4.4, camState.targetDist + e.deltaY * 0.002));
+      }, { passive: false });
+    }
+
+    /* ============================================================
+       7. UI RENDERING & INTERACTIONS
+       ============================================================ */
+    const $ = (id) => document.getElementById(id);
+    const icon = (name) => `<svg class="ico"><use href="#i-${name}"/></svg>`;
+    const getRx = (ex) => ex.phases[state.phase] || ex.phases[0];
+    const isDone = (ex) => (state.setsDone[ex.id] || 0) >= getRx(ex).sets;
+    const firstPending = () => EXERCISES.findIndex((ex) => !isDone(ex));
+    function nextPending(from) {
+      for (let k = 1; k <= EXERCISES.length; k++) {
+        const i = (from + k) % EXERCISES.length;
+        if (!isDone(EXERCISES[i])) return i;
+      }
+      return -1;
+    }
+    const weekIdx = (d = new Date()) => (d.getDay() + 6) % 7;
+
+    // Cuando las 12 quedan hechas, el día se marca solo y se guarda en el historial
+    function completeSession() {
+      if (firstPending() !== -1) return false;
+      rollDates();
+      state.daysDone[weekIdx()] = true;
+      if (!state.history.includes(state.day)) state.history.push(state.day);
+      saveState();
+      return true;
+    }
+
+    function minutesLeft() {
+      let secs = 0;
+      EXERCISES.forEach((ex) => {
+        const rx = getRx(ex);
+        const left = Math.max(0, rx.sets - (state.setsDone[ex.id] || 0));
+        const work = ex.timed ? rx.reps : rx.reps * ex.cycleSec * (ex.unilateral ? 2 : 1);
+        secs += left * (5 + work + (ex.unilateral ? 4 : 0) + rx.rest);
+      });
+      return Math.ceil(secs / 60);
+    }
+
+    const BLOCKS = [['CALENTAMIENTO', 'Calentamiento'], ['PRINCIPAL', 'Fuerza'], ['ENFRIAMIENTO', 'Enfriamiento']];
+    const PHASE_NAMES = ['Semanas 1–2', 'Semanas 3–4', 'Semanas 5–6'];
+
+    function renderHome() {
+      const total = EXERCISES.length;
+      const done = EXERCISES.filter(isDone).length;
+      const pending = firstPending();
+      const day = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'][new Date().getDay()];
+      $('homeDate').textContent = `${day} · ${PHASE_NAMES[state.phase]}`;
+      $('homeTitle').textContent = pending === -1 ? '¡Listo por hoy!' : 'Tu sesión de hoy';
+      $('homeCount').textContent = `${done}/${total}`;
+      $('homeTime').textContent = pending === -1 ? 'completa' : `unos ${minutesLeft()} min`;
+      const C = 2 * Math.PI * 78;
+      $('homeRing').innerHTML = EXERCISES.map((ex, i) =>
+        `<circle cx="89" cy="89" r="78" class="${isDone(ex) ? 'd' : ''}" stroke-dasharray="${(C / total - 18).toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-i * C / total).toFixed(1)}"/>`
+      ).join('');
+
+      $('homeBlocks').innerHTML = BLOCKS.map(([key, label]) => {
+        const list = EXERCISES.filter((ex) => ex.block.startsWith(key));
+        const left = list.filter((ex) => !isDone(ex));
+        const current = pending !== -1 && EXERCISES[pending].block.startsWith(key);
+        const sub = !left.length ? `${list.length} ejercicios, listo` : (current ? `Sigue: ${left[0].name}` : `${list.length} ejercicios`);
+        const dot = !left.length ? 'done' : (current ? 'now' : '');
+        const first = EXERCISES.indexOf(left[0] || list[0]);
+        return `<button class="block-row" data-idx="${first}"><span class="block-dot ${dot}">${left.length ? '' : icon('check')}</span><span>${label}<small>${sub}</small></span></button>`;
+      }).join('');
+      $('homeBlocks').querySelectorAll('.block-row').forEach((b) => b.addEventListener('click', () => startAt(Number(b.dataset.idx))));
+
+      const days = state.daysDone.filter(Boolean).length;
+      $('homeWeek').textContent = `Esta semana: ${days} ${days === 1 ? 'día' : 'días'} entrenados`;
+      $('btnStart').textContent = pending === -1 ? 'Repasar ejercicios' : (done || Object.keys(state.setsDone).length ? 'Continuar' : 'Empezar');
+    }
+
+    function startAt(idx) {
+      goToExercise(idx);
+      go('train');
+    }
+
+    /* Navegación: cada vista y cada capa dejan una entrada, así "Atrás" de Android las cierra */
+    let view = 'home';
+    const VIEWS = { home: 'secHome', train: 'secTrain', plan: 'secPlan', guide: 'secGuide' };
+    function showView(name) {
+      view = name;
+      Object.entries(VIEWS).forEach(([key, id]) => $(id).classList.toggle('active', key === name));
+      if (name === 'home') renderHome();
+    }
+    function go(name) {
+      if (history.state && history.state.v) history.replaceState({ v: name }, '');
+      else history.pushState({ v: name }, '');
+      showView(name);
+    }
+    function goHome() {
+      const back = history.state ? (history.state.layer ? 1 : 0) + (history.state.v ? 1 : 0) : 0;
+      hideLayers();
+      showView('home');
+      if (back) history.go(-back);
+    }
+    function openLayer() {
+      if (!history.state || !history.state.layer) history.pushState({ v: history.state && history.state.v, layer: true }, '');
+    }
+    function hideLayers() {
+      closeDrawer();
+      setSheet(false);
+      if (hf.active || hf.stage === 'done') closeHandsFree();
+    }
+    function dismissLayers() {
+      hideLayers();
+      if (history.state && history.state.layer) history.back();
+    }
+
+    function setSheet(open) {
+      $('exSheet').classList.toggle('open', open);
+      $('sheetGrab').setAttribute('aria-expanded', open);
+      sheetOpen = open;
+    }
+    let sheetOpen = false;
+
+    function applyExerciseVisuals() {
+      const ex = EXERCISES[state.exIdx];
+      const rx = getRx(ex);
+      const doneCount = state.setsDone[ex.id] || 0;
+      const reps = ex.timed ? `${rx.reps} s` : `${rx.reps}`;
+
+      $('exBlockBadge').textContent = `${state.exIdx + 1} de ${EXERCISES.length} · ${ex.block.split('·')[0].trim()}`;
+      $('exTitle').textContent = ex.name;
+      $('exTarget').textContent = ex.target;
+      $('rxSets').textContent = rx.sets;
+      $('rxReps').textContent = reps;
+      $('rxRepsLbl').textContent = ex.timed ? 'Duración' : (ex.unilateral ? 'Por lado' : 'Reps');
+      $('rxRest').textContent = `${rx.rest} s`;
+      $('rxSummary').textContent = `${rx.sets} ${rx.sets === 1 ? 'serie' : 'series'} de ${reps}`;
+      $('btnHandsFree').textContent = isDone(ex) ? 'Repetir serie' : `Empezar serie ${doneCount + 1}`;
+      $('cuesList').innerHTML = ex.cues.map((c, i) => `<li><span class="cue-num">${i + 1}</span><span>${c}</span></li>`).join('');
+      $('avoidText').textContent = ex.avoid;
+      $('segBar').innerHTML = EXERCISES.map((e, i) => `<i class="${i === state.exIdx ? 'c' : (isDone(e) ? 'd' : '')}"></i>`).join('');
+
+      const dotsEl = $('setDots');
+      dotsEl.innerHTML = '';
+      for (let i = 1; i <= rx.sets; i++) {
+        const b = document.createElement('button');
+        b.className = 'set-dot' + (i <= doneCount ? ' done' : '');
+        b.textContent = i <= doneCount ? '✓' : i;
+        b.addEventListener('click', () => {
+          rollDates();
+          state.setsDone[ex.id] = (doneCount === i) ? i - 1 : i;
+          saveState();
+          vibrate(25);
+          playChime(659.25, 0.14, 0.12);
+          applyExerciseVisuals();
+          const finished = completeSession();
+          renderPlanTab();
+          if (finished) showFinish();
+        });
+        dotsEl.appendChild(b);
+      }
+
+      setCameraPreset(ex.defaultCam);
+      animPhase = 0;
+      renderDrawer();
+    }
+
+    const CAM_NAMES = { threeQuarter: '3/4', side: 'Perfil', front: 'Frente', back: 'Espalda' };
+    let camName = 'threeQuarter';
+    function setCameraPreset(name) {
+      camName = CAM_PRESETS[name] ? name : 'threeQuarter';
+      const p = CAM_PRESETS[camName];
+      camState.targetYaw = p.yaw;
+      camState.targetPitch = p.pitch;
+      camState.targetDist = p.dist;
+      $('camName').textContent = CAM_NAMES[camName];
+    }
+
+    function togglePlay() {
+      isPlaying = !isPlaying;
+      $('btnPlayPause').innerHTML = icon(isPlaying ? 'pause' : 'play');
+    }
+
+    function renderDrawer() {
+      const list = $('drawerList');
+      let lastBlock = '';
+      let html = '';
+      EXERCISES.forEach((ex, idx) => {
+        const bGroup = BLOCKS.find(([key]) => ex.block.startsWith(key))[1];
+        if (bGroup !== lastBlock) {
+          html += `<div class="drawer-group-lbl">${bGroup}</div>`;
+          lastBlock = bGroup;
+        }
+        const mark = isDone(ex) ? icon('check') : `${state.setsDone[ex.id] || 0}/${getRx(ex).sets}`;
+        html += `<button class="drawer-item ${idx === state.exIdx ? 'active' : ''}" data-idx="${idx}">
+          <div>${idx + 1}. ${ex.name}<small>${ex.target}</small></div>
+          <span class="mark">${mark}</span>
+        </button>`;
+      });
+      list.innerHTML = html;
+      list.querySelectorAll('.drawer-item').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          goToExercise(Number(btn.dataset.idx));
+          dismissLayers();
+        });
+      });
+    }
+
+    function openDrawer() {
+      openLayer();
+      $('drawerBackdrop').classList.add('open');
+      $('drawerSheet').classList.add('open');
+    }
+    function closeDrawer() {
+      $('drawerBackdrop').classList.remove('open');
+      $('drawerSheet').classList.remove('open');
+    }
+
+    function syncErrorButtons() {
+      $('btnModeOk').classList.toggle('active', !showErrorMode);
+      $('btnModeErr').classList.toggle('active', showErrorMode);
+    }
+
+    function renderPlanTab() {
+      document.querySelectorAll('.phase-btn').forEach((b) => {
+        b.classList.toggle('active', Number(b.dataset.phase) === state.phase);
+      });
+
+      const weekEl = $('weekRow');
+      weekEl.innerHTML = '';
+      DAYS_LABELS.forEach((lbl, idx) => {
+        const b = document.createElement('button');
+        const isTrain = TRAIN_DAY_IDX.includes(idx);
+        const done = !!state.daysDone[idx];
+        b.className = 'day-pill' + (isTrain ? ' train' : '') + (done ? ' done' : '');
+        b.innerHTML = `${lbl}<br><span style="font-size:0.76rem;">${done ? '✓' : (isTrain ? '6kg' : '·')}</span>`;
+        b.addEventListener('click', () => {
+          rollDates();
+          state.daysDone[idx] = !state.daysDone[idx];
+          saveState();
+          vibrate(20);
+          renderPlanTab();
+        });
+        weekEl.appendChild(b);
+      });
+
+      let totalSets = 0, doneSets = 0;
+      EXERCISES.forEach((ex) => {
+        const rx = getRx(ex);
+        totalSets += rx.sets;
+        doneSets += Math.min(rx.sets, state.setsDone[ex.id] || 0);
+      });
+      const pct = totalSets ? Math.round((doneSets / totalSets) * 100) : 0;
+      $('todayProgressTxt').textContent = `Hoy: ${doneSets}/${totalSets} series (${pct}%)`;
+
+      document.querySelectorAll('#readyChecklist input').forEach((inp) => {
+        inp.checked = !!state.readyChecks[Number(inp.dataset.chk)];
+      });
+      renderHome();
+    }
+
+    /* ============================================================
+       8. VOZ + MANOS LIBRES (Wake Lock + vibración)
+       ============================================================ */
+    // Voz del propio teléfono: se prefiere una en español instalada, que funciona sin internet
+    function pickVoice() {
+      const score = (v) => (v.localService ? 4 : 0) + (/es[-_]MX/i.test(v.lang) ? 2 : (/es[-_]US/i.test(v.lang) ? 1 : 0));
+      return speechSynthesis.getVoices().filter((v) => /^es/i.test(v.lang)).sort((a, b) => score(b) - score(a))[0] || null;
+    }
+    function say(text) {
+      if (!state.voice || !('speechSynthesis' in window)) return;
+      try {
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'es-MX';
+        const v = pickVoice();
+        if (v) u.voice = v;
+        u.rate = 1.05;
+        speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+    function hush() {
+      try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {}
+    }
+
+    // Un solo reloj (hfTick) para cuenta, repeticiones, respiración, voz y atleta
+    const hf = {
+      active: false,
+      paused: false,
+      stage: 'prep', // prep | work | switch | rest | done
+      t: 0,          // segundos transcurridos en la etapa
+      dur: 5,
+      mark: 0,       // último segundo o repetición ya anunciado
+      word: '',      // última fase de respiración dicha
+      half: 1,
+      last: 0,
+      timer: null
+    };
+
+    const repSec = (ex) => ex.cycleSec / speedMult;
+
+    function moveStage(toHandsFree) {
+      $(toHandsFree ? 'hfStage' : 'stageWrap').prepend($('stage3d'));
+    }
+
+    function setStage(stage) {
+      hf.stage = stage;
+      $('hfOverlay').setAttribute('data-stage', stage);
+      $('hfBtnAction').textContent = stage === 'done' ? 'Volver al inicio' : (hf.paused ? 'Reanudar' : 'Pausar');
+      const firstSide = EXERCISES[state.exIdx].unilateral && hf.half === 1;
+      $('hfBtnSkip').textContent = { prep: 'Empezar ya', work: firstSide ? 'Cambiar de lado' : 'Terminar serie', switch: 'Ya cambié', rest: 'Saltar descanso', done: '' }[stage];
+    }
+
+    function hfEnter(stage) {
+      const ex = EXERCISES[state.exIdx];
+      const rx = getRx(ex);
+      const doneSets = state.setsDone[ex.id] || 0;
+      if (stage === 'prep') hf.half = 1;
+      setStage(stage);
+      hf.t = 0;
+      hf.mark = stage === 'work' ? 1 : 0;
+      hf.word = '';
+      if (stage === 'prep') {
+        hf.dur = 5;
+        say(`Prepárate. ${ex.name}.`);
+      } else if (stage === 'switch') {
+        hf.dur = 4;
+        say(ex.switchCue || 'Cambia de lado.');
+      } else if (stage === 'rest') {
+        hf.dur = rx.rest;
+        const next = doneSets < rx.sets ? 'Sigue otra serie.' : `Sigue: ${EXERCISES[nextPending(state.exIdx)].name}.`;
+        say(`Descansa ${rx.rest} segundos. ${next}`);
+      } else if (stage === 'work') {
+        if (!ex.timed) hf.dur = rx.reps * repSec(ex);
+        else if (!ex.unilateral) hf.dur = rx.reps;
+        else hf.dur = hf.half === 1 ? Math.ceil(rx.reps / 2) : Math.floor(rx.reps / 2);
+      } else {
+        say('Sesión completa. ¡Muy bien!');
+      }
+      $('hfExName').textContent = ex.name;
+      $('hfSeries').textContent = `Serie ${Math.min(rx.sets, doneSets + (stage === 'rest' ? 0 : 1))} de ${rx.sets}`;
+      renderHF();
+      if (stage === 'work') speakBreath(ex);
+    }
+
+    // Dice la respiración (y el número de repetición) justo cuando cambia
+    function speakBreath(ex) {
+      const b = breathAt(ex, hf.t * speedMult);
+      if (b.cls === 'hold') return;
+      const word = b.cls === 'inhale' ? 'Inhala' : 'Exhala';
+      if (word === hf.word) return;
+      const rep = Math.floor(hf.t / repSec(ex)) + 1;
+      const newRep = !ex.timed && (hf.word === '' || b.seg === 0);
+      hf.word = word;
+      say(newRep ? `${rep}. ${word}` : word);
+    }
+
+    function openHandsFree() {
+      openLayer();
+      setSheet(false);
+      hf.active = true;
+      hf.paused = false;
+      showErrorMode = false;
+      syncErrorButtons();
+      moveStage(true);
+      $('hfOverlay').classList.add('open');
+      hfEnter('prep');
+      ensureAudio();
+      requestWakeLock();
+      clearInterval(hf.timer);
+      hf.last = Date.now();
+      hf.timer = setInterval(() => {
+        const now = Date.now();
+        hfTick((now - hf.last) / 1000);
+        hf.last = now;
+      }, 100);
+    }
+
+    function closeHandsFree() {
+      hf.active = false;
+      clearInterval(hf.timer);
+      hush();
+      setStage('prep');
+      $('hfOverlay').classList.remove('open');
+      moveStage(false);
+      releaseWakeLock();
+    }
+
+    function showFinish() {
+      openLayer();
+      const week = state.daysDone.filter(Boolean).length;
+      $('finishStats').textContent = `Esta semana llevas ${week} ${week === 1 ? 'día' : 'días'}. En total, ${state.history.length}.`;
+      $('finishWeek').innerHTML = DAYS_LABELS.map((d, i) => `<span class="${state.daysDone[i] ? 'd' : ''}">${d[0]}</span>`).join('');
+      setStage('done');
+      $('hfOverlay').classList.add('open');
+    }
+
+    function goToExercise(idx) {
+      state.exIdx = (idx + EXERCISES.length) % EXERCISES.length;
+      showErrorMode = false;
+      syncErrorButtons();
+      saveState();
+      applyExerciseVisuals();
+    }
+
+    function finishRoutine() {
+      hf.active = false;
+      clearInterval(hf.timer);
+      moveStage(false);
+      releaseWakeLock();
+      say('Sesión completa. ¡Muy bien!');
+      showFinish();
+    }
+
+    function hfTick(dt) {
+      if (!hf.active || hf.paused) return;
+      const ex = EXERCISES[state.exIdx];
+      hf.t += dt;
+
+      if (hf.t < hf.dur - 1e-6) {
+        const sec = Math.floor(hf.t);
+        if (hf.stage === 'work') {
+          if (!ex.timed) {
+            const rep = Math.floor(hf.t / repSec(ex)) + 1;
+            if (rep > hf.mark) { hf.mark = rep; if (!state.voice) playChime(523.25, 0.12, 0.10); }
+          }
+          speakBreath(ex);
+        } else if (sec > hf.mark) {
+          hf.mark = sec;
+          const left = hf.dur - sec;
+          if (hf.stage === 'prep') {
+            playChime(440, 0.10, 0.12);
+            if (left <= 3) say(String(left));
+          } else if (hf.stage === 'rest') {
+            if (left <= 3) playChime(440, 0.10, 0.12);
+            if (left === 10) say('Diez segundos.');
+          }
+        }
+        renderHF();
+        return;
+      }
+
+      // Terminó la etapa
+      if (hf.stage === 'prep') {
+        playChime(659.25, 0.22, 0.18);
+        vibrate([50, 40, 50]);
+        hfEnter('work');
+      } else if (hf.stage === 'switch') {
+        hf.half = 2;
+        playChime(659.25, 0.20, 0.16);
+        vibrate(60);
+        hfEnter('work');
+      } else if (hf.stage === 'work') {
+        if (ex.unilateral && hf.half === 1) {
+          playChime(587.33, 0.25, 0.18);
+          vibrate([80, 60, 80]);
+          hfEnter('switch');
+        } else {
+          finishWorkSet();
+        }
+      } else if (hf.stage === 'rest') { // otra serie o el siguiente ejercicio pendiente
+        playSuccessChord();
+        vibrate([60, 50, 120]);
+        if (isDone(ex)) goToExercise(nextPending(state.exIdx));
+        hfEnter('prep');
+      }
+    }
+
+    function finishWorkSet() {
+      const ex = EXERCISES[state.exIdx];
+      const rx = getRx(ex);
+      rollDates();
+      state.setsDone[ex.id] = Math.min(rx.sets, (state.setsDone[ex.id] || 0) + 1);
+      saveState();
+      applyExerciseVisuals();
+      const finished = completeSession();
+      renderPlanTab();
+      playSuccessChord();
+      vibrate([70, 50, 140]);
+      if (finished) finishRoutine();
+      else hfEnter('rest');
+    }
+
+    function setHFRing(ratio, color) {
+      const circ = 628.3;
+      const ring = $('hfRing');
+      ring.style.stroke = color;
+      ring.style.strokeDashoffset = circ * (1 - Math.max(0, Math.min(1, ratio)));
+    }
+
+    function renderHF() {
+      if (hf.stage === 'done') return;
+      const ex = EXERCISES[state.exIdx];
+      const rx = getRx(ex);
+      const st = $('hfStatus');
+      const num = $('hfBigNum');
+      const cue = $('hfCue');
+      const pulse = $('hfPulse');
+      const left = Math.max(0, Math.ceil(hf.dur - hf.t - 1e-6));
+      pulse.style.transform = 'scale(0.92)';
+      pulse.style.borderColor = 'var(--teal)';
+
+      if (hf.stage === 'prep') {
+        st.textContent = 'Prepárate';
+        st.style.color = '#4CC9FF';
+        num.textContent = left;
+        cue.textContent = ex.cues[0];
+        setHFRing(left / 5, '#4CC9FF');
+      } else if (hf.stage === 'work') {
+        if (ex.timed) {
+          const total = left + (ex.unilateral && hf.half === 1 ? Math.floor(rx.reps / 2) : 0);
+          st.textContent = 'Mantén el ritmo (segundos)';
+          num.textContent = total;
+          setHFRing(total / rx.reps, '#FF6B1A');
+        } else {
+          const rep = Math.min(rx.reps, Math.floor(hf.t / repSec(ex)) + 1);
+          st.textContent = `Repetición de ${rx.reps}`;
+          num.textContent = rep;
+          setHFRing(rep / rx.reps, '#FF6B1A');
+        }
+        st.style.color = '#FF9A5C';
+        const b = breathAt(ex, hf.t * speedMult);
+        cue.textContent = ex.steps ? ex.steps[b.seg] : ex.cues[0];
+        $('hfBreath').textContent = b.cls === 'hold' ? 'Pausa' : (b.cls === 'inhale' ? 'Inhala' : 'Exhala');
+        $('hfBreath').className = 'breath-phase-' + b.cls;
+        // El círculo se expande al inhalar y se contrae al exhalar
+        pulse.style.transform = `scale(${(0.82 + 0.26 * b.fill).toFixed(3)})`;
+        pulse.style.borderColor = b.cls === 'exhale' ? 'var(--accent)' : (b.cls === 'hold' ? '#FFC400' : 'var(--teal)');
+      } else if (hf.stage === 'switch') {
+        st.textContent = ex.switchStatus || '¡Cambia de lado!';
+        st.style.color = '#FFC400';
+        num.textContent = left;
+        cue.textContent = ex.switchCue || 'Cambia de mano con calma y hombros nivelados';
+        setHFRing(left / 4, '#FFC400');
+      } else {
+        const next = isDone(ex) ? EXERCISES[nextPending(state.exIdx)].name : `Otra serie de ${ex.name}`;
+        st.textContent = 'Descansa';
+        st.style.color = '#00E5C3';
+        num.textContent = left;
+        cue.textContent = `Deja la pesa en la silla. Sigue: ${next}`;
+        $('hfBar').style.width = `${(1 - hf.t / hf.dur) * 100}%`;
+      }
+    }
+
+    function skipStage() {
+      if (!hf.active) return;
+      hf.paused = false;
+      hf.t = hf.dur;
+      hfTick(0);
+    }
+
+    /* ============================================================
+       9. PWA REGISTRATION, INSTALL PROMPT & AUTO-UPDATE HANDLER
+       ============================================================ */
+    let deferredInstallPrompt = null;
+    let waitingSW = null;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('btnInstallPwa');
+      btn.style.display = 'flex';
+    });
+
+    document.getElementById('btnInstallPwa').addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById('btnInstallPwa').style.display = 'none';
+    });
+
+    function updateOnlineStatus() {
+      const sub = document.getElementById('statusSub');
+      sub.textContent = navigator.onLine ? 'Guía 3D · 12 ejercicios' : 'Modo sin Wi-Fi · Activo';
+    }
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('./sw.js').then((reg) => {
+        if (reg.waiting) {
+          waitingSW = reg.waiting;
+          document.getElementById('updateBanner').classList.add('show');
+        }
+        reg.addEventListener('updatefound', () => {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', () => {
+            if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+              waitingSW = nw;
+              document.getElementById('updateBanner').classList.add('show');
+            }
+          });
+        });
+        // Si la app queda abierta, buscar versión nueva al volver a ella
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) reg.update().catch(() => {});
+        });
+      }).catch(() => {});
+
+      // En la primera visita el SW toma control sin que haga falta recargar
+      let hadController = !!navigator.serviceWorker.controller;
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!hadController) { hadController = true; return; }
+        if (!refreshing) { refreshing = true; location.reload(); }
+      });
+    }
+
+    document.getElementById('btnApplyUpdate').addEventListener('click', () => {
+      if (waitingSW) waitingSW.postMessage({ type: 'SKIP_WAITING' });
+      else location.reload();
+    });
+
+    /* ============================================================
+       10. EVENT BINDINGS & INIT
+       ============================================================ */
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      $('metaThemeColor').setAttribute('content', state.theme === 'dark' ? '#0F0E17' : '#FBF7F2');
+      syncTheme3D();
+    }
+    function syncToggles() {
+      $('btnVoice').classList.toggle('off', !state.voice);
+      $('btnVoiceHf').classList.toggle('off', !state.voice);
+      $('btnSound').classList.toggle('off', !state.sound);
+      $('btnVoice').setAttribute('aria-pressed', state.voice);
+      $('btnSound').setAttribute('aria-pressed', state.sound);
+    }
+    function toggleVoice() {
+      state.voice = !state.voice;
+      saveState();
+      syncToggles();
+      if (state.voice) say('Voz activada.');
+      else hush();
+    }
+
+    $('btnTheme').addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyTheme();
+    });
+    $('btnSound').addEventListener('click', () => {
+      state.sound = !state.sound;
+      saveState();
+      syncToggles();
+      if (state.sound) playChime(587.33, 0.14, 0.14);
+    });
+    $('btnVoice').addEventListener('click', toggleVoice);
+    $('btnVoiceHf').addEventListener('click', toggleVoice);
+
+    document.getElementById('btnPlayPause').addEventListener('click', togglePlay);
+    document.getElementById('btnSpeed').addEventListener('click', () => {
+      speedMult = speedMult === 1.0 ? 0.7 : 1.0;
+      document.getElementById('btnSpeed').textContent = speedMult === 1.0 ? '1x' : '0.7x';
+    });
+
+    document.getElementById('btnGuides').addEventListener('click', (e) => {
+      state.guidesOn = !state.guidesOn;
+      e.currentTarget.classList.toggle('on', state.guidesOn);
+      e.currentTarget.setAttribute('aria-pressed', state.guidesOn);
+      saveState();
+    });
+
+    document.getElementById('btnToggleMuscles').addEventListener('click', (e) => {
+      state.musclesOn = !state.musclesOn;
+      e.currentTarget.classList.toggle('on', state.musclesOn);
+      saveState();
+    });
+
+    document.getElementById('btnModeOk').addEventListener('click', () => { showErrorMode = false; syncErrorButtons(); });
+    document.getElementById('btnModeErr').addEventListener('click', () => { showErrorMode = true; syncErrorButtons(); });
+
+    $('btnCam').addEventListener('click', () => {
+      const names = Object.keys(CAM_NAMES);
+      setCameraPreset(names[(names.indexOf(camName) + 1) % names.length]);
+    });
+
+    $('btnPrev').addEventListener('click', () => goToExercise(state.exIdx - 1));
+    $('btnNext').addEventListener('click', () => goToExercise(state.exIdx + 1));
+
+    // Panel de instrucciones: tocar la rayita o deslizarla
+    let grabY = null;
+    let swiped = false;
+    const openSheet = (open) => {
+      if (open === sheetOpen) return;
+      if (open) { openLayer(); setSheet(true); }
+      else dismissLayers();
+    };
+    $('sheetGrab').addEventListener('pointerdown', (e) => { grabY = e.clientY; swiped = false; e.target.setPointerCapture(e.pointerId); });
+    $('sheetGrab').addEventListener('pointerup', (e) => {
+      if (grabY !== null && Math.abs(e.clientY - grabY) > 24) { swiped = true; openSheet(e.clientY < grabY); }
+      grabY = null;
+    });
+    $('sheetGrab').addEventListener('click', () => { if (!swiped) openSheet(!sheetOpen); swiped = false; });
+
+    $('btnOpenDrawer').addEventListener('click', openDrawer);
+    $('btnCloseDrawer').addEventListener('click', dismissLayers);
+    $('drawerBackdrop').addEventListener('click', dismissLayers);
+
+    $('btnStart').addEventListener('click', () => startAt(Math.max(0, firstPending())));
+    $('btnPlan').addEventListener('click', () => go('plan'));
+    $('btnGuide').addEventListener('click', () => go('guide'));
+    document.querySelectorAll('[data-home]').forEach((b) => b.addEventListener('click', goHome));
+
+    $('btnHandsFree').addEventListener('click', openHandsFree);
+    $('hfBtnExit').addEventListener('click', dismissLayers);
+    $('hfBtnSkip').addEventListener('click', skipStage);
+    $('hfBtnAction').addEventListener('click', () => {
+      if (hf.stage === 'done') { goHome(); return; }
+      hf.paused = !hf.paused;
+      if (hf.paused) hush();
+      $('hfBtnAction').textContent = hf.paused ? 'Reanudar' : 'Pausar';
+    });
+
+    document.querySelectorAll('.phase-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.phase = Number(btn.dataset.phase);
+        saveState();
+        applyExerciseVisuals();
+        renderPlanTab();
+      });
+    });
+
+    document.getElementById('btnResetToday').addEventListener('click', () => {
+      state.setsDone = {};
+      saveState();
+      applyExerciseVisuals();
+      renderPlanTab();
+    });
+
+    document.querySelectorAll('#readyChecklist input').forEach(inp => {
+      inp.addEventListener('change', () => {
+        state.readyChecks[Number(inp.dataset.chk)] = inp.checked;
+        saveState();
+      });
+    });
+
+    // Pause WebGL automatically when switching to Spotify/calls to save Motorola battery
+    document.addEventListener('visibilitychange', () => {
+      pageVisible = !document.hidden;
+      if (pageVisible && hf.active) requestWakeLock();
+      if (pageVisible && rollDates()) { applyExerciseVisuals(); renderPlanTab(); }
+      if (!pageVisible) hush();
+    });
+
+    window.addEventListener('popstate', () => {
+      const st = history.state || {};
+      if (!st.layer) hideLayers();
+      showView(st.v || 'home');
+    });
+
+    // Boot
+    if (history.state) history.replaceState(null, '');
+    rollDates();
+    syncToggles();
+    document.getElementById('btnToggleMuscles').classList.toggle('on', state.musclesOn);
+    document.getElementById('btnGuides').classList.toggle('on', state.guidesOn);
+    document.getElementById('btnGuides').setAttribute('aria-pressed', state.guidesOn);
+    applyTheme();
+    updateOnlineStatus();
+    renderPlanTab();
+    applyExerciseVisuals();
+    showView('home');
+    init3D();
+  })();
+  </script>
+</body>
+</html>

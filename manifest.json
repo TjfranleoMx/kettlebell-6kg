@@ -1,0 +1,37 @@
+{
+  "name": "Kettlebell 6 kg · Guía 3D De Pie",
+  "short_name": "Kettlebell 6kg",
+  "description": "Rutina animada en 3D 360° 100% de pie para principiantes con pesa rusa de 6 kg, cuidado de rodillas y respiración guiada.",
+  "lang": "es-MX",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0F0E17",
+  "theme_color": "#0F0E17",
+  "categories": [
+    "fitness",
+    "health",
+    "lifestyle"
+  ],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
