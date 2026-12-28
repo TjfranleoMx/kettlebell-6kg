@@ -402,11 +402,21 @@
     #hfStage { flex: 1; min-height: 0; margin: 4px 0 10px; }
     #hfStage canvas { border-radius: 24px; background: radial-gradient(120% 90% at 50% 20%, #3A2F66 0%, #1A1730 60%, #15131F 100%); }
     #hfStage canvas { pointer-events: none; }
-    .hf-bar { display: none; height: 8px; border-radius: 4px; background: var(--bg-soft); overflow: hidden; margin: 8px 40px; flex-shrink: 0; }
+    .hf-bar { display: none; height: 8px; border-radius: 4px; background: var(--bg-soft); overflow: hidden; margin: 4px 40px 10px; flex-shrink: 0; }
     .hf-bar div { height: 100%; background: var(--accent); transition: width .2s linear; }
     .hf-overlay[data-stage="rest"] .hf-bar { display: block; }
-    .hf-overlay[data-stage="rest"] #hfPulse, .hf-overlay[data-stage="rest"] .hf-ring-wrap svg { display: none; }
-    .hf-overlay[data-stage="rest"] .hf-big-num { font-size: min(34vw, 17vh, 9rem); }
+    /* Descanso: la cuenta arriba y el siguiente ejercicio en grande */
+    .hf-overlay[data-stage="rest"] #hfPulse, .hf-overlay[data-stage="rest"] .hf-ring-wrap svg, .hf-overlay[data-stage="rest"] #hfCue { display: none; }
+    .hf-overlay[data-stage="rest"] .hf-ring-wrap { width: auto; aspect-ratio: auto; margin: 0; }
+    .hf-overlay[data-stage="rest"] .hf-big-num { position: static; font-size: min(20vw, 10vh, 5rem); }
+    #hfNext, #hfTips { display: none; flex-shrink: 0; }
+    .hf-overlay[data-stage="rest"] #hfNext { display: block; }
+    #hfNextName { display: block; font-size: 1.2rem; line-height: 1.2; text-wrap: balance; }
+    #hfPrep { display: block; margin-top: 3px; color: #B8F23D; font-size: 0.9rem; font-weight: 600; }
+    .hf-overlay[data-stage="rest"] #hfTips { display: block; }
+    #hfTips { list-style: none; margin: 0 0 12px; padding: 0; text-align: left; color: #D9D5EA; font-size: 0.92rem; line-height: 1.32; }
+    #hfTips li { position: relative; padding-left: 16px; margin-top: 4px; }
+    #hfTips li::before { content: ''; position: absolute; left: 0; top: 0.5em; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
     .hf-overlay:not([data-stage="work"]) #hfBreath { display: none; }
     .hf-controls { display: flex; gap: 10px; flex-shrink: 0; }
     .hf-controls .btn-main, .hf-controls .btn-soft { flex: 1; min-height: 58px; font-size: 1rem; padding: 0 10px; white-space: nowrap; }
@@ -431,7 +441,8 @@
     @media (max-height: 640px) {
       :root { --peek: calc(178px + var(--safe-bottom)); }
       .train-name .ex-badge, .train-name div { display: none; }
-      #hfStage { display: none; }
+      .hf-overlay:not([data-stage="rest"]) #hfStage { display: none; }
+      .hf-overlay[data-stage="rest"] #hfTips { display: none; }
       .ring-box { width: min(38vw, 160px); }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -491,6 +502,7 @@
       <div class="week-line" id="homeWeek"></div>
       <button class="btn-soft" id="btnInstallPwa" style="display:none;"><svg class="ico"><use href="#i-download"/></svg>Instalar app</button>
       <button class="btn-main" id="btnStart">Empezar</button>
+      <button class="btn-soft" id="btnReset" style="display:none;">Empezar de nuevo</button>
       <div class="toggles">
         <button class="btn-soft" id="btnVoice"><svg class="ico"><use href="#i-voice"/></svg>Voz</button>
         <button class="btn-soft" id="btnSound"><svg class="ico"><use href="#i-sound"/></svg>Sonido</button>
@@ -694,7 +706,9 @@
       <div class="hf-bar"><div id="hfBar"></div></div>
       <div id="hfBreath" class="breath-phase-inhale" aria-live="polite"></div>
       <div id="hfCue"></div>
+      <div id="hfNext"><strong id="hfNextName"></strong><span id="hfPrep"></span></div>
       <div id="hfStage"></div>
+      <ul id="hfTips"></ul>
     </div>
     <div id="finishBox">
       <div class="finish-check"><svg class="ico"><use href="#i-check"/></svg></div>
@@ -2060,10 +2074,11 @@
       camera.position.set(cx, cy, cz);
       camera.lookAt(0, camState.targetY, 0);
 
-      updatePose(EXERCISES[state.exIdx], animPhase);
+      const ex = shownExercise();
+      updatePose(ex, animPhase);
       props.guides.visible = state.guidesOn;
       renderer.render(scene, camera);
-      placeTags(EXERCISES[state.exIdx]);
+      placeTags(ex);
     }
 
     let lastW = 0, lastH = 0;
@@ -2201,7 +2216,32 @@
 
       const days = state.daysDone.filter(Boolean).length;
       $('homeWeek').textContent = `Esta semana: ${days} ${days === 1 ? 'día' : 'días'} entrenados`;
+      $('btnReset').style.display = Object.values(state.setsDone).some(Boolean) ? '' : 'none';
       $('btnStart').textContent = pending === -1 ? 'Repasar ejercicios' : (done || Object.keys(state.setsDone).length ? 'Continuar' : 'Empezar');
+    }
+
+    function resetToday() {
+      rollDates();
+      state.setsDone = {};
+      saveState();
+      goToExercise(0);
+      renderPlanTab();
+    }
+
+    // Dos toques para no borrar por accidente
+    let resetArmed = 0;
+    function askReset() {
+      const btn = $('btnReset');
+      if (!resetArmed) {
+        btn.textContent = 'Toca otra vez para borrar lo de hoy';
+        resetArmed = setTimeout(() => { resetArmed = 0; btn.textContent = 'Empezar de nuevo'; }, 4000);
+        return;
+      }
+      clearTimeout(resetArmed);
+      resetArmed = 0;
+      btn.textContent = 'Empezar de nuevo';
+      vibrate(40);
+      resetToday();
     }
 
     function startAt(idx) {
@@ -2423,11 +2463,42 @@
       mark: 0,       // último segundo o repetición ya anunciado
       word: '',      // última fase de respiración dicha
       half: 1,
+      next: 0,       // ejercicio que se enseña durante el descanso
       last: 0,
       timer: null
     };
 
     const repSec = (ex) => ex.cycleSec / speedMult;
+    const PREP = {
+      none: 'Sin pesa: solo tu cuerpo',
+      kb: 'Ten la pesa de 6 kg',
+      kb_chair: 'Ten la pesa y una silla firme',
+      kb_chair_ref: 'Ten la pesa y una silla firme',
+      kb_chair_front: 'Ten la pesa y una silla firme',
+      chair_front: 'Silla firme, sin pesa',
+      wall: 'Una pared libre, sin pesa'
+    };
+    // Lo que se ve en 3D: en el descanso, el ejercicio que viene
+    const shownExercise = () => EXERCISES[hf.active && hf.stage === 'rest' ? hf.next : state.exIdx];
+
+    // Descanso: qué sigue, qué preparar y cómo se hace (pantalla y voz)
+    function showNext(ex, rx, doneSets) {
+      const same = doneSets < rx.sets;
+      hf.next = same ? state.exIdx : nextPending(state.exIdx);
+      const next = EXERCISES[hf.next];
+      // Cambiar de ejercicio pide tiempo para verlo y acomodarse
+      hf.dur = same ? rx.rest : Math.max(rx.rest, 20);
+      $('hfNextName').textContent = same ? `Otra serie de ${next.name}` : `Sigue: ${next.name}`;
+      $('hfPrep').textContent = PREP[next.prop];
+      $('hfTips').innerHTML = same
+        ? `<li>Cuida esto: ${next.avoid}</li>`
+        : next.cues.slice(0, 2).map((c) => `<li>${c}</li>`).join('');
+      setCameraPreset(next.defaultCam);
+      animPhase = 0;
+      say(same
+        ? `Descansa ${hf.dur} segundos. Sigue otra serie. Cuida esto: ${next.avoid}`
+        : `Descansa ${hf.dur} segundos. Sigue: ${next.name}. ${PREP[next.prop]}. ${next.cues[0]}`);
+    }
     // hfTick corre cada 100 ms; la animación necesita el tiempo exacto de cada cuadro
     const hfClock = (now = Date.now()) =>
       hf.paused ? hf.t : Math.min(hf.dur, hf.t + Math.max(0, Math.min(0.25, (now - hf.last) / 1000)));
@@ -2460,9 +2531,7 @@
         hf.dur = 4;
         say(ex.switchCue || 'Cambia de lado.');
       } else if (stage === 'rest') {
-        hf.dur = rx.rest;
-        const next = doneSets < rx.sets ? 'Sigue otra serie.' : `Sigue: ${EXERCISES[nextPending(state.exIdx)].name}.`;
-        say(`Descansa ${rx.rest} segundos. ${next}`);
+        showNext(ex, rx, doneSets);
       } else if (stage === 'work') {
         if (!ex.timed) hf.dur = rx.reps * repSec(ex);
         else if (!ex.unilateral) hf.dur = rx.reps;
@@ -2471,7 +2540,9 @@
         say('Sesión completa. ¡Muy bien!');
       }
       $('hfExName').textContent = ex.name;
-      $('hfSeries').textContent = `Serie ${Math.min(rx.sets, doneSets + (stage === 'rest' ? 0 : 1))} de ${rx.sets}`;
+      $('hfSeries').textContent = stage === 'rest'
+        ? `Serie ${doneSets} de ${rx.sets} lista`
+        : `Serie ${Math.min(rx.sets, doneSets + 1)} de ${rx.sets}`;
       renderHF();
       if (stage === 'work') speakBreath(ex);
     }
@@ -2670,11 +2741,9 @@
         cue.textContent = ex.switchCue || 'Cambia de mano con calma y hombros nivelados';
         setHFRing(left / 4, '#FFC400');
       } else {
-        const next = isDone(ex) ? EXERCISES[nextPending(state.exIdx)].name : `Otra serie de ${ex.name}`;
         st.textContent = 'Descansa';
         st.style.color = '#00E5C3';
         num.textContent = left;
-        cue.textContent = `Deja la pesa en la silla. Sigue: ${next}`;
         $('hfBar').style.width = `${(1 - hf.t / hf.dur) * 100}%`;
       }
     }
@@ -2837,6 +2906,7 @@
     $('drawerBackdrop').addEventListener('click', dismissLayers);
 
     $('btnStart').addEventListener('click', () => startAt(Math.max(0, firstPending())));
+    $('btnReset').addEventListener('click', askReset);
     $('btnPlan').addEventListener('click', () => go('plan'));
     $('btnGuide').addEventListener('click', () => go('guide'));
     document.querySelectorAll('[data-home]').forEach((b) => b.addEventListener('click', goHome));
@@ -2860,12 +2930,7 @@
       });
     });
 
-    document.getElementById('btnResetToday').addEventListener('click', () => {
-      state.setsDone = {};
-      saveState();
-      applyExerciseVisuals();
-      renderPlanTab();
-    });
+    document.getElementById('btnResetToday').addEventListener('click', resetToday);
 
     document.querySelectorAll('#readyChecklist input').forEach(inp => {
       inp.addEventListener('change', () => {

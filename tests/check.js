@@ -17,7 +17,8 @@ const hook = `
     get athlete() { return athlete; }, get props() { return props; },
     breathAt: (ex, sec) => breathAt(ex, sec), rollDates: (d) => rollDates(d),
     hf: () => hf, openHF: () => openHandsFree(), hfTick: (dt) => hfTick(dt),
-    skip: () => skipStage(), complete: () => completeSession(), hfClock: (now) => hfClock(now)
+    skip: () => skipStage(), complete: () => completeSession(), hfClock: (now) => hfClock(now),
+    shown: () => shownExercise(), reset: () => resetToday()
   };
 `;
 const src = code.slice(0, code.lastIndexOf('})();')) + hook + '})();';
@@ -236,6 +237,39 @@ check('el atleta avanza en cada cuadro, no solo cuando avanza el contador', () =
   assert.ok(Math.abs((c - a) - 0.017) < 1e-9, 'debe avanzar al ritmo real');
   hf.paused = true;
   assert.strictEqual(kb.hfClock(1090), hf.t, 'en pausa no avanza');
+});
+
+check('descanso: enseña el siguiente ejercicio, qué preparar y cómo se hace', () => {
+  const said = [];
+  const { kb, els } = boot({ voice: said });
+  const run = runner(kb);
+  // una serie más del mismo ejercicio: consejo para hacerla mejor
+  kb.state.exIdx = idx(kb, 'kb_deadlift');
+  const dead = kb.EXERCISES[kb.state.exIdx];
+  kb.openHF(); run('rest');
+  assert.strictEqual(kb.shown().id, 'kb_deadlift');
+  assert.ok(els.hfTips.innerHTML.includes(dead.avoid), 'falta el consejo');
+  // última serie: se ve el ejercicio que sigue
+  run('prep'); said.length = 0; run('rest');
+  const next = kb.EXERCISES[idx(kb, 'kb_chest_press')];
+  assert.strictEqual(kb.shown().id, next.id, 'el atleta debe hacer el siguiente');
+  assert.ok(els.hfNextName.textContent.includes(next.name));
+  assert.ok(els.hfPrep.textContent.includes('pesa'), 'qué preparar: ' + els.hfPrep.textContent);
+  assert.ok(els.hfTips.innerHTML.includes(next.cues[0]) && els.hfTips.innerHTML.includes(next.cues[1]));
+  assert.ok(said.join(' ').includes(next.cues[0]), 'la voz explica cómo se hace');
+  assert.ok(kb.hf().dur >= 20, 'tiempo suficiente para leer: ' + kb.hf().dur);
+  run('prep');
+  assert.strictEqual(kb.shown().id, next.id);
+});
+
+check('empezar de nuevo borra las series de hoy y conserva tus días', () => {
+  const { kb } = boot();
+  kb.state.setsDone = { chair_squat: 2 }; kb.state.daysDone[0] = true; kb.state.history = ['2027-1-4']; kb.state.exIdx = 6;
+  kb.reset();
+  assert.strictEqual(Object.keys(kb.state.setsDone).length, 0);
+  assert.strictEqual(kb.state.exIdx, 0);
+  assert.strictEqual(kb.state.daysDone[0], true);
+  assert.strictEqual(kb.state.history.length, 1);
 });
 
 check('el Service Worker precachea archivos que existen, incluido el motor 3D', () => {
