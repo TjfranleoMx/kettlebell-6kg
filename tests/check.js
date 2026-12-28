@@ -17,7 +17,7 @@ const hook = `
     get athlete() { return athlete; }, get props() { return props; },
     breathAt: (ex, sec) => breathAt(ex, sec), rollDates: (d) => rollDates(d),
     hf: () => hf, openHF: () => openHandsFree(), hfTick: (dt) => hfTick(dt),
-    skip: () => skipStage(), complete: () => completeSession()
+    skip: () => skipStage(), complete: () => completeSession(), hfClock: (now) => hfClock(now)
   };
 `;
 const src = code.slice(0, code.lastIndexOf('})();')) + hook + '})();';
@@ -124,10 +124,11 @@ check('malla: sin valores rotos, normales hacia afuera y guías válidas en los 
         const p = o.geometry.attributes.position.array, n = o.geometry.attributes.normal.array;
         if (!p.every(Number.isFinite) || !n.every(Number.isFinite)) bad.add(ex.id + ': vértices rotos');
         let out = 0;
-        for (let ring = 0; ring < p.length; ring += 72) { // 24 vértices x 3
+        const rad = o.userData.tube, step = rad * 3;
+        for (let ring = 0; ring < p.length; ring += step) {
           const c = [0, 0, 0];
-          for (let v = 0; v < 72; v++) c[v % 3] += p[ring + v] / 24;
-          for (let v = 0; v < 72; v++) out += n[ring + v] * (p[ring + v] - c[v % 3]);
+          for (let v = 0; v < step; v++) c[v % 3] += p[ring + v] / rad;
+          for (let v = 0; v < step; v++) out += n[ring + v] * (p[ring + v] - c[v % 3]);
         }
         if (out <= 0) bad.add(ex.id + ': pieza invertida');
       });
@@ -223,6 +224,18 @@ check('voz: prepara, cuenta repeticiones con la respiración, avisa el descanso 
   kb.state.voice = false;
   kb.skip(); kb.skip();
   assert.strictEqual(said.length, 0, 'habló con la voz apagada');
+});
+
+check('el atleta avanza en cada cuadro, no solo cuando avanza el contador', () => {
+  const { kb } = boot();
+  kb.openHF(); kb.skip();
+  const hf = kb.hf();
+  hf.last = 1000;
+  const a = kb.hfClock(1008), b = kb.hfClock(1016), c = kb.hfClock(1025);
+  assert.ok(b > a && c > b, `se queda quieto: ${a} ${b} ${c}`);
+  assert.ok(Math.abs((c - a) - 0.017) < 1e-9, 'debe avanzar al ritmo real');
+  hf.paused = true;
+  assert.strictEqual(kb.hfClock(1090), hf.t, 'en pausa no avanza');
 });
 
 check('el Service Worker precachea archivos que existen, incluido el motor 3D', () => {

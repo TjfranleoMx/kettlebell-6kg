@@ -1,7 +1,7 @@
 // Service Worker · Kettlebell 6 kg Guía 3D
 // IMPORTANTE: en CADA cambio de la app sube el número de versión; si no, el celular sigue con la anterior.
 const CACHE_PREFIX = 'kettlebell-6kg-';
-const CACHE_NAME = CACHE_PREFIX + 'v1.3.0';
+const CACHE_NAME = CACHE_PREFIX + 'v1.3.1';
 const LOCAL_ASSETS = [
   './',
   './index.html',
