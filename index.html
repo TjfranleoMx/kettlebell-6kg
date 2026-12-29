@@ -168,6 +168,7 @@
     .routine-tab.done small { color: var(--ok); font-weight: 700; }
     .routine-tab.active { border-color: var(--accent); background: var(--accent-soft); }
     .home-title { font-size: clamp(1.6rem, 7.5vw, 2.1rem); line-height: 1.08; letter-spacing: -0.02em; margin: 16px 0 0; text-wrap: balance; }
+    #btnSwapDay { align-self: flex-start; margin-top: 10px; flex-shrink: 0; gap: 0; white-space: pre; }
     .ring-box { position: relative; width: min(46vw, 190px); margin: 12px auto 8px; flex-shrink: 0; }
     .ring-box svg { display: block; width: 100%; transform: rotate(-90deg); }
     .ring-box circle { fill: none; stroke-width: 13; stroke-linecap: round; stroke: var(--bg-soft); }
@@ -523,6 +524,7 @@
     </div>
     <div class="routine-tabs" id="routineTabs" role="group" aria-label="Rutina"></div>
     <h1 class="home-title" id="homeTitle">Tu sesión de hoy</h1>
+    <button class="btn-soft" id="btnSwapDay" style="display:none;"></button>
     <div class="ring-box">
       <svg viewBox="0 0 178 178" id="homeRing" aria-hidden="true"></svg>
       <div class="ring-txt"><b id="homeCount">0/12</b><span id="homeTime">unos 30 min</span></div>
@@ -627,7 +629,7 @@
     </div>
     <div class="divider-block">
       <h3>Calendario semanal (3 días)</h3>
-      <p class="section-p" style="margin-bottom:8px;">Deja un día de descanso entre cada día de fuerza. Se marca solo al terminar la rutina de la tarde. También puedes tocarlo.</p>
+      <p class="section-p" style="margin-bottom:8px;">Deja un día de descanso entre cada día de fuerza. El Día A y el Día B se alternan solos: toca el contrario al último que terminaste. El calendario se marca al terminar. También puedes tocarlo, pero eso no cambia el turno.</p>
       <div class="week-row" id="weekRow"></div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
         <span id="todayProgressTxt" style="font-weight:700;font-size:0.92rem;">Progreso de hoy: 0%</span>
@@ -693,7 +695,7 @@
             <text x="110" y="80" text-anchor="middle" fill="#F8FAFC" font-size="13" font-weight="800">6 KG</text>
           </svg>
           <strong>1. Asa con dos manos</strong>
-          <div style="font-size:0.88rem;color:var(--muted);margin-top:4px;">Para Peso Muerto. Brazos relajados y largos, muñecas rectas.</div>
+          <div style="font-size:0.88rem;color:var(--muted);margin-top:4px;">Para Peso Muerto (también con un pie atrás). Brazos relajados y largos, muñecas rectas.</div>
         </div>
         <div class="grip-item">
           <svg viewBox="0 0 220 110" aria-label="Agarre por los cuernos">
@@ -704,7 +706,7 @@
             <text x="110" y="80" text-anchor="middle" fill="#F8FAFC" font-size="13" font-weight="800">6 KG</text>
           </svg>
           <strong>2. Por los "cuernos" (lados)</strong>
-          <div style="font-size:0.88rem;color:var(--muted);margin-top:4px;">Para Sentadilla a la silla y Press de pecho. Aprieta hacia adentro para sentir el pecho.</div>
+          <div style="font-size:0.88rem;color:var(--muted);margin-top:4px;">Para Sentadilla a la silla, Press de pecho, Curl de bíceps y Marcha con la pesa al pecho.</div>
         </div>
         <div class="grip-item">
           <svg viewBox="0 0 220 110" aria-label="Agarre a una mano">
@@ -714,7 +716,7 @@
             <text x="110" y="80" text-anchor="middle" fill="#F8FAFC" font-size="13" font-weight="800">6 KG</text>
           </svg>
           <strong>3. Una mano centrada</strong>
-          <div style="font-size:0.88rem;color:var(--muted);margin-top:4px;">Para Remo con silla y Marcha del Granjero. Hombros siempre nivelados.</div>
+          <div style="font-size:0.88rem;color:var(--muted);margin-top:4px;">Para Remo con silla, Marcha del Granjero y Press de hombro. Hombros siempre nivelados.</div>
         </div>
       </div>
     </div>
@@ -810,7 +812,7 @@
     'use strict';
 
     /* ============================================================
-       1. DATA: 12 STANDING KNEE-SAFE EXERCISES + 3 PHASES
+       1. DATA: STANDING KNEE-SAFE EXERCISES + PHASES
        ============================================================ */
     const EXERCISES = [
       {
@@ -1208,7 +1210,73 @@
         avoid: 'Levantar los hombros y respirar solo con el pecho.', errZone: 'chest'
       }
     ];
-    const ALL = EXERCISES.concat(EXTRA);
+
+    // Fuerza del Día B: lo que el Día A no trabaja
+    const DIA_B = [
+      {
+        id: 'kb_stagger_deadlift', block: 'DÍA B', name: 'Peso Muerto con un Pie Atrás', target: 'Glúteo y espalda baja, una pierna a la vez',
+        tags: [['back', 'Espalda recta', 'Espalda curva', false], ['hip', 'Cadera atrás', 'Cadera quieta', false], ['bell', 'Pesa pegada', 'Pesa lejos', true], ['feet', 'Peso en este pie', null, true]],
+        steps: ['Cadera atrás, pesa pegada', 'Peso en el pie de adelante', 'Sube apretando el glúteo'], spineLine: true, hipArrow: true,
+        prop: 'kb_chair_ref', defaultCam: 'side', timed: false, unilateral: true, cycleSec: 4.4, breathMode: 'hinge',
+        switchCue: 'Ahora el otro pie adelante',
+        muscles: { primary: ['glutes', 'lowBack'], core: ['core'] },
+        phases: [{ sets: 2, reps: 8, rest: 50 }, { sets: 3, reps: 10, rest: 45 }, { sets: 3, reps: 12, rest: 40 }],
+        cues: ['Toma la pesa con ambas manos. Lleva un pie medio paso atrás y apoya solo la punta.',
+          'Carga casi todo el peso en el pie de adelante y empuja la cadera atrás.',
+          'Baja solo hasta la altura de las rodillas y sube exhalando.'],
+        avoid: 'Redondear la espalda o poner los pies en línea, como en una cuerda floja.', errZone: 'lowBack'
+      },
+      {
+        id: 'kb_shoulder_press', block: 'DÍA B', name: 'Press de Hombro a una Mano', target: 'Hombros, brazo y abdomen firme',
+        tags: [['hands', 'Muñeca recta', null, true], ['core', 'Costillas abajo', 'Panza salida', true], ['back', 'Espalda recta', 'Te arqueas atrás', false]],
+        steps: ['Empuja la pesa hacia arriba', 'Arriba, costillas abajo', 'Baja despacio al hombro'], spineLine: true,
+        prop: 'kb', defaultCam: 'threeQuarter', camBack: 0.7, timed: false, unilateral: true, cycleSec: 4.0, breathMode: 'push',
+        switchCue: 'Pasa la pesa a la otra mano',
+        muscles: { primary: ['shoulders', 'arms'], core: ['core'] },
+        phases: [{ sets: 2, reps: 6, rest: 50 }, { sets: 3, reps: 8, rest: 45 }, { sets: 3, reps: 10, rest: 40 }],
+        cues: ['Sube la pesa al hombro con las dos manos. Muñeca recta y palma hacia adentro.',
+          'Aprieta abdomen y glúteos, y empuja hacia arriba al exhalar.',
+          'Sube solo hasta donde el hombro no moleste y baja despacio.'],
+        avoid: 'Arquear la espalda baja para subir la pesa. Si pasa, sube menos.', errZone: 'lowBack'
+      },
+      {
+        id: 'side_leg_raise', block: 'DÍA B', name: 'Pierna al Lado con Silla', target: 'Cadera lateral, la que da estabilidad a la rodilla',
+        tags: [['feet', 'Punta al frente', 'Subes de más', true], ['handL', 'Mano en respaldo', null, true], ['chest', 'Cuerpo derecho', 'Torso ladeado', false]],
+        steps: ['Sube la pierna al lado', 'Aguanta, cuerpo derecho', 'Baja sin dejarla caer'],
+        prop: 'chair_side', defaultCam: 'front', timed: false, unilateral: true, cycleSec: 3.6, breathMode: 'push',
+        switchCue: 'Gírate y usa la otra pierna',
+        muscles: { primary: ['glutes'], core: ['core'] },
+        phases: [{ sets: 2, reps: 8, rest: 40 }, { sets: 3, reps: 10, rest: 35 }, { sets: 3, reps: 12, rest: 30 }],
+        cues: ['Párate de lado a la silla, con una mano en el respaldo y sin colgarte de él.',
+          'Sube la pierna de afuera poco y lento, con la punta del pie al frente.',
+          'La rodilla de apoyo va suave, sin bloquearla.'],
+        avoid: 'Ladear el torso para subir más la pierna.', errZone: 'core'
+      },
+      {
+        id: 'kb_curl', block: 'DÍA B', name: 'Curl de Bíceps a Dos Manos', target: 'Frente del brazo y agarre',
+        tags: [['elbow', 'Codos pegados', 'Codos adelante', true], ['back', 'Espalda recta', 'Te echas atrás', false], ['core', 'Abdomen firme', null, true]],
+        steps: ['Sube con los codos pegados', 'Aprieta arriba', 'Baja en dos segundos'], spineLine: true,
+        prop: 'kb', defaultCam: 'threeQuarter', timed: false, unilateral: false, cycleSec: 4.0, breathMode: 'push',
+        muscles: { primary: ['arms'], core: ['core'] },
+        phases: [{ sets: 2, reps: 10, rest: 45 }, { sets: 3, reps: 12, rest: 40 }, { sets: 3, reps: 15, rest: 35 }],
+        cues: ['Sujeta la pesa por los lados del asa, con los brazos largos.',
+          'Dobla los codos sin despegarlos de las costillas y sube al exhalar.',
+          'Baja despacio hasta estirar casi todo el brazo.'],
+        avoid: 'Echarte hacia atrás o columpiar la pesa para subirla.', errZone: 'lowBack'
+      },
+      {
+        id: 'kb_chest_march', block: 'DÍA B', name: 'Marcha con la Pesa al Pecho', target: 'Abdomen, postura y equilibrio',
+        tags: [['core', 'Abdomen firme', 'Panza salida', true], ['bell', 'Pesa pegada al pecho', null, true], ['back', 'Espalda larga', 'Te echas atrás', false]],
+        prop: 'kb', defaultCam: 'threeQuarter', timed: true, unilateral: false, cycleSec: 3.2, breathMode: 'steady',
+        muscles: { primary: ['core'], core: ['shoulders', 'lowBack'] },
+        phases: [{ sets: 2, reps: 30, rest: 40 }, { sets: 3, reps: 40, rest: 35 }, { sets: 3, reps: 50, rest: 30 }],
+        cues: ['Sujeta la pesa por los lados del asa, pegada al centro del pecho.',
+          'Marcha lento en tu lugar levantando poco los pies.',
+          'Crece hacia arriba y respira sin soltar el abdomen.'],
+        avoid: 'Echar el torso hacia atrás para cargar la pesa con la panza.', errZone: 'lowBack'
+      }
+    ];
+    const ALL = EXERCISES.concat(EXTRA, DIA_B);
     // Arriba van base, firmeza y control. En medio, dos etapas: primero más repeticiones y luego más series
     ALL.forEach((ex) => {
       const [a, b, c] = ex.phases;
@@ -1218,7 +1286,8 @@
     const ids = (from, to) => EXERCISES.slice(from, to).map((e) => e.id);
     const ROUTINES = {
       manana: { name: 'Mañana', done: '¡Mañana completa!', blocks: [['Movilidad', ['warmup_shoulders', 'wall_angels', 'hip_circles']], ['Activar', ['warmup_hinge', 'calf_raises', 'warmup_march']]] },
-      tarde: { name: 'Tarde', done: '¡Sesión completa!', blocks: [['Calentamiento', ids(0, 3)], ['Fuerza', ids(3, 10)], ['Enfriamiento', ids(10, 12)]] },
+      tarde: { name: 'Día A', done: '¡Sesión completa!', blocks: [['Calentamiento', ids(0, 3)], ['Fuerza', ids(3, 10)], ['Enfriamiento', ids(10, 12)]] },
+      tardeB: { name: 'Día B', done: '¡Sesión completa!', blocks: [['Calentamiento', ids(0, 3)], ['Fuerza', ['kb_stagger_deadlift', 'kb_shoulder_press', 'kb_chair_row', 'side_leg_raise', 'kb_curl', 'kb_chest_march']], ['Enfriamiento', ids(10, 12)]] },
       noche: { name: 'Noche', done: '¡A descansar!', blocks: [['Pecho y hombros', ['cool_chest_open', 'chest_wall_stretch']], ['Espalda y calma', ['cool_chair_stretch', 'belly_breath']]] }
     };
     let list = EXERCISES; // ejercicios de la rutina elegida
@@ -1247,6 +1316,8 @@
         guidesOn: true,
         voice: true,
         history: [],
+        historyB: [], // cuáles de esos días fueron Día B
+        pick: '',     // Día A o B elegido a mano, solo por hoy
         routine: 'tarde',
         plan: 5
       };
@@ -1270,12 +1341,22 @@
       monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
       const day = key(now), week = key(monday);
       if (state.day === day && state.week === week) return false;
-      if (state.day && state.day !== day) state.setsDone = {}, state.skipped = {};
+      if (state.day && state.day !== day) state.setsDone = {}, state.skipped = {}, state.pick = '';
       if (state.week && state.week !== week) state.daysDone = [false, false, false, false, false, false, false];
       state.day = day;
       state.week = week;
       saveState();
       return true;
+    }
+
+    // Toca el contrario al último día terminado. Los días de antes de la v1.8 fueron Día A
+    const dayNum = (d) => { const [y, m, n] = d.split('-').map(Number); return y * 372 + m * 31 + n; };
+    function strengthDay() {
+      if (state.pick) return state.pick;
+      const last = state.history.reduce((a, b) => (!a || dayNum(b) > dayNum(a) ? b : a), '');
+      if (!last) return 'tarde';
+      const wasB = state.historyB.includes(last);
+      return wasB === (last === state.day) ? 'tardeB' : 'tarde'; // si el último es hoy, se queda en ese
     }
 
     // Suma un respaldo a lo que ya hay. Solo entran datos con la forma esperada
@@ -1286,9 +1367,11 @@
       const b = toFivePhases(raw);
       rollDates();
       const days = b.history.filter((d) => typeof d === 'string' && /^\d{4}-\d{1,2}-\d{1,2}$/.test(d));
+      const daysB = Array.isArray(b.historyB) ? b.historyB.filter((d) => days.includes(d) && !state.history.includes(d)) : [];
+      state.historyB = [...state.historyB, ...daysB];
       state.history = [...new Set([...state.history, ...days])];
       if ([0, 1, 2, 3, 4].includes(b.phase)) state.phase = b.phase;
-      if (b.day === state.day) ALL.flatMap((e) => [e.id, `manana:${e.id}`, `noche:${e.id}`]).forEach((k) => {
+      if (b.day === state.day) ALL.flatMap((e) => [e.id, `manana:${e.id}`, `noche:${e.id}`, `tardeB:${e.id}`]).forEach((k) => {
         const n = b.setsDone[k];
         if (Number.isInteger(n) && n > 0 && n < 10) state.setsDone[k] = Math.max(n, state.setsDone[k] || 0);
       });
@@ -1753,7 +1836,7 @@
     }
 
     /* ============================================================
-       6. POSE SOLVER FOR ALL 12 EXERCISES (CORRECT + ERROR)
+       6. POSE SOLVER FOR ALL EXERCISES (CORRECT + ERROR)
        ============================================================ */
     function smoothEase(t) {
       return 0.5 - 0.5 * Math.cos(Math.PI * Math.max(0, Math.min(1, t)));
@@ -1793,7 +1876,7 @@
       let chairYaw = 0;
       let showWall = false;
       let wallZ = 0.70, wallX = 0, wallYaw = 0;
-      let footPitch = 0;         // talones levantados
+      let pitchL = 0, pitchR = 0; // talones levantados
       let belly = 0, puff = 0;   // panza o pecho inflados
 
       if (ex.id === 'warmup_shoulders') {
@@ -2003,8 +2086,8 @@
       else if (ex.id === 'calf_raises') {
         showChair = true;
         chairPos.set(0, 0, 0.44); chairYaw = 0; // respaldo en z = 0.24
-        footPitch = 0.38 * w;
-        pelY = STAND + 0.15 * Math.sin(footPitch); // sube lo mismo que el tobillo
+        pitchL = pitchR = 0.38 * w;
+        pelY = STAND + 0.15 * Math.sin(pitchL); // sube lo mismo que el tobillo
         pelPitch = err ? 0.42 : 0.10;
         headPitch = err ? -0.2 : -0.1;
         footL.set(-0.12, 0, 0);
@@ -2027,12 +2110,68 @@
         elbowPoleL.set(-1, -0.6, -0.2);
         elbowPoleR.set( 1, -0.6, -0.2);
       }
+      else if (ex.id === 'kb_stagger_deadlift') {
+        showKB = true; showChair = true; grip = ['L', 'R'];
+        chairPos.set(-0.62, 0, -0.18); chairYaw = 0.3;
+        footR.set( 0.12, 0, 0.05); // el pie de adelante carga
+        footL.set(-0.12, 0, -0.24); pitchL = 0.22;
+        const hinge = w * 0.98;
+        pelZ = (err ? -0.05 : -0.17) * w;
+        pelY = STAND - 0.012 - (err ? 0.05 : 0.045) * w;
+        pelPitch = err ? hinge * 0.52 : hinge;
+        corePitch = err ? 0.56 * w : 0.02;
+        chestPitch = err ? 0.38 * w : 0.02;
+        headPitch = -hinge * 0.28;
+        kbPos.set(0, 0.93 - 0.35 * w, err ? 0.17 + 0.25 * w : 0.17 + 0.05 * w);
+        handL.set(-0.045, kbPos.y, kbPos.z);
+        handR.set( 0.045, kbPos.y, kbPos.z);
+      }
+      else if (ex.id === 'kb_shoulder_press') {
+        showKB = true; grip = ['R'];
+        // Palma hacia adentro; la bola descansa por fuera del antebrazo
+        kbRot.set(1.15, -Math.PI / 2, 0, 'YXZ');
+        kbPos.set(0.25 - 0.03 * w, 1.47 + 0.48 * w, 0.09 - 0.07 * w);
+        if (err) { corePitch = -0.42 * w; pelZ = 0.12 * w; pelY -= 0.012 * w; }
+        handR.copy(kbPos);
+        elbowPoleR.set(0.35, -1, 0.25);
+      }
+      else if (ex.id === 'side_leg_raise') {
+        showChair = true;
+        chairPos.set(-0.62, 0, 0); chairYaw = -Math.PI / 2; // respaldo hacia el atleta, en x = -0.42
+        handL.set(-0.42, 0.97, 0);
+        pelX = -0.03 * w;
+        footL.set(-0.13, 0, 0.01);
+        torsoRoll = err ? 0.42 * w : 0;
+        const a = 0.065 + (err ? 0.72 : 0.42) * w, leg = err ? 0.846 - 0.02 * w : 0.8455;
+        footR.set(pelX + 0.09 + Math.sin(a) * leg, pelY - 0.08 - Math.cos(a) * leg, 0.01);
+      }
+      else if (ex.id === 'kb_curl') {
+        showKB = true; grip = ['L', 'R'];
+        const bend = -1.05 + 1.95 * w;
+        if (err) { corePitch = -0.26 * w; pelZ = 0.08 * w; }
+        kbPos.set(0, 1.15 + 0.231 * Math.sin(bend), 0.065 + 0.231 * Math.cos(bend) + (err ? 0.07 : 0.04) * w);
+        handL.set(-0.075, kbPos.y - 0.01, kbPos.z);
+        handR.set( 0.075, kbPos.y - 0.01, kbPos.z);
+        elbowPoleL.set(-0.35, -1, err ? 0.5 : -0.5);
+        elbowPoleR.set( 0.35, -1, err ? 0.5 : -0.5);
+      }
+      else if (ex.id === 'kb_chest_march') {
+        showKB = true; grip = ['L', 'R'];
+        const liftL = Math.max(0, Math.sin(u * Math.PI * 2));
+        const liftR = Math.max(0, -Math.sin(u * Math.PI * 2));
+        footL.set(-0.14, liftL * 0.16, 0.02 + liftL * 0.08);
+        footR.set( 0.14, liftR * 0.16, 0.02 + liftR * 0.08);
+        if (err) { corePitch = -0.24; pelZ = 0.07; }
+        kbPos.set(0, 1.275, err ? 0.20 : 0.24);
+        handL.set(-0.075, 1.245, kbPos.z);
+        handR.set( 0.075, 1.245, kbPos.z);
+      }
 
       return {
         pelX, pelY, pelZ, pelPitch, corePitch, chestPitch, torsoYaw, torsoRoll, headPitch,
         footL, footR, handL, handR, elbowPoleL, elbowPoleR, kneePoleL, kneePoleR,
         showKB, grip, kbPos, kbRot, showChair, chairPos, chairYaw, showWall, wallZ, wallX, wallYaw,
-        footPitch, belly, puff
+        pitchL, pitchR, belly, puff
       };
     }
 
@@ -2041,7 +2180,7 @@
     function poseAt(ex, u, err, mirror) {
       const t = poseTargets(ex, u, err);
       if (!mirror) return t;
-      [['footL', 'footR'], ['handL', 'handR'], ['elbowPoleL', 'elbowPoleR'], ['kneePoleL', 'kneePoleR']].forEach(([l, r]) => { [t[l], t[r]] = [t[r], t[l]]; });
+      [['footL', 'footR'], ['handL', 'handR'], ['elbowPoleL', 'elbowPoleR'], ['kneePoleL', 'kneePoleR'], ['pitchL', 'pitchR']].forEach(([l, r]) => { [t[l], t[r]] = [t[r], t[l]]; });
       [t.footL, t.footR, t.handL, t.handR, t.elbowPoleL, t.elbowPoleR, t.kneePoleL, t.kneePoleR, t.kbPos, t.chairPos].forEach((v) => { v.x = -v.x; });
       ['pelX', 'torsoYaw', 'torsoRoll', 'chairYaw', 'wallX', 'wallYaw'].forEach((k) => { t[k] = -t[k]; });
       t.kbRot.y = -t.kbRot.y;
@@ -2089,10 +2228,11 @@
       });
       kbPos.add(pull);
 
-      const cosF = Math.cos(t.footPitch), sinF = Math.sin(t.footPitch);
-      const heel = V(0, 0.065 * cosF + 0.16 * sinF, 0.065 * sinF - 0.01 * cosF + 0.15 * (1 - cosF));
-      const ankleL = t.footL.clone().add(heel);
-      const ankleR = t.footR.clone().add(heel);
+      const ankleOf = (foot, pitch) => {
+        const cosF = Math.cos(pitch), sinF = Math.sin(pitch);
+        return foot.clone().add(V(0, 0.065 * cosF + 0.16 * sinF, 0.065 * sinF - 0.01 * cosF + 0.15 * (1 - cosF)));
+      };
+      const ankleL = ankleOf(t.footL, t.pitchL), ankleR = ankleOf(t.footR, t.pitchR);
       const kneeL = solveIK2Bone(hipL, ankleL, L.thigh, L.shin, t.kneePoleL);
       const kneeR = solveIK2Bone(hipR, ankleR, L.thigh, L.shin, t.kneePoleR);
       const elbowL = solveIK2Bone(shL, handL, L.upperArm, L.forearm, t.elbowPoleL);
@@ -2144,7 +2284,7 @@
       [[shL, elbowL, handL, -1], [shR, elbowR, handR, 1]].forEach(([sh, el, hand, k], i) => {
         tubes.arms[i]([sh.clone().addScaledVector(chestSide, -k * 0.06), sh, mix(sh, el, 0.45), mix(sh, el, 0.86), el, mix(el, hand, 0.22), mix(el, hand, 0.66), hand.clone()],
           [[0.02, 0.02], [0.054, 0.056], [0.048, 0.048], [0.038, 0.038], [0.039, 0.039], [0.043, 0.041], [0.03, 0.029], [0.023, 0.022]],
-          (s) => tint(s < 2.5 ? PAL.shirt : PAL.skin, (zone) => (zone === 'shoulders' && s < 2.5 ? 1 : 0)), null, paintKey);
+          (s) => tint(s < 2.5 ? PAL.shirt : PAL.skin, (zone) => ((zone === 'shoulders' && s < 2.5) || (zone === 'arms' && s > 1.2 && s < 4) ? 1 : 0)), null, paintKey);
 
         // Mano: puño (orientado con el asa) o palma abierta
         const hg = hands[i];
@@ -2168,9 +2308,9 @@
           (s) => tint(s < 2.1 ? PAL.short : s < 6.35 ? PAL.skin : PAL.sock,
             (zone) => (zone === 'knees' && s > 2.8 && s < 5.2 ? 1 : 0)), null, paintKey);
       });
-      [t.footL, t.footR].forEach((foot, i) => {
-        shoes[i].rotation.x = t.footPitch;
-        shoes[i].position.set(foot.x, foot.y + 0.15 * sinF, foot.z + 0.15 * (1 - cosF));
+      [[t.footL, t.pitchL], [t.footR, t.pitchR]].forEach(([foot, pitch], i) => {
+        shoes[i].rotation.x = pitch;
+        shoes[i].position.set(foot.x, foot.y + 0.15 * Math.sin(pitch), foot.z + 0.15 * (1 - Math.cos(pitch)));
       });
 
       props.kettlebell.visible = t.showKB;
@@ -2213,11 +2353,11 @@
         props.pathKey = pathKey;
         const circle = ex.id === 'kb_around_waist';
         let path = [];
-        if (t.showKB) path = props.dots.map((d, i) => poseAt(ex, circle ? i / props.dots.length : (i / (props.dots.length - 1)) * 0.44, err, mirror).kbPos);
+        if (t.showKB) path = props.dots.map((d, i) => poseAt(ex, circle ? i / props.dots.length : (i / (props.dots.length - 1)) * 0.44, err, mirror)).map((q) => q.kbPos.add(V(0, -0.165, 0).applyEuler(q.kbRot))); // por el centro de la pesa
         const moves = path.length > 0 && (circle || path[0].distanceTo(path[path.length - 1]) > 0.08);
         props.dots.forEach((d, i) => {
           d.visible = moves;
-          if (moves) d.position.copy(path[i]).add(V(0, -0.165, 0)); // por el centro de la pesa
+          if (moves) d.position.copy(path[i]);
         });
       }
 
@@ -2238,7 +2378,7 @@
         handL: (mirror ? handR : handL).clone(),
         knee: (mirror ? kneeL : kneeR).clone().add(V(mirror ? -0.04 : 0.04, 0, 0.03)),
         feet: (mirror ? t.footL : t.footR).clone().add(V(mirror ? -0.02 : 0.02, 0.05, 0)),
-        bell: kbPos.clone().add(V(0, -0.165, 0))
+        bell: kbPos.clone().add(V(0, -0.165, 0).applyEuler(t.kbRot))
       };
 
       // Sync Breathing UI directly to the SAME master clock
@@ -2449,11 +2589,12 @@
     const $ = (id) => document.getElementById(id);
     const icon = (name) => `<svg class="ico"><use href="#i-${name}"/></svg>`;
     const getRx = (ex) => ex.phases[state.phase] || ex.phases[0];
-    // La tarde guarda con el nombre de siempre; mañana y noche llevan prefijo (comparten ejercicios)
-    const setKey = (ex) => (state.routine === 'tarde' ? ex.id : `${state.routine}:${ex.id}`);
+    // El Día A guarda con el nombre de siempre; las demás rutinas llevan prefijo (comparten ejercicios)
+    const setKey = (ex, r = state.routine) => (r === 'tarde' ? ex.id : `${r}:${ex.id}`);
+    const isStrength = () => state.routine === 'tarde' || state.routine === 'tardeB';
     const listOf = (r) => ROUTINES[r].blocks.flatMap(([, ids]) => ids.map((id) => ALL.find((e) => e.id === id)));
     const blockOf = (ex) => ROUTINES[state.routine].blocks.find(([, ids]) => ids.includes(ex.id))[0];
-    const autoRoutine = (d = new Date()) => (d.getHours() < 12 ? 'manana' : (d.getHours() < 19 ? 'tarde' : 'noche'));
+    const autoRoutine = (d = new Date()) => (d.getHours() < 12 ? 'manana' : (d.getHours() < 19 ? strengthDay() : 'noche'));
     function setRoutine(r) {
       state.routine = r;
       list = listOf(r);
@@ -2461,6 +2602,11 @@
       saveState();
       applyExerciseVisuals();
       renderPlanTab();
+    }
+    // Cambia entre Día A y Día B, solo por hoy
+    function swapDay() {
+      state.pick = state.routine === 'tarde' ? 'tardeB' : 'tarde';
+      setRoutine(state.pick);
     }
     const isDone = (ex) => (state.setsDone[setKey(ex)] || 0) >= getRx(ex).sets;
     const isPending = (ex) => !isDone(ex) && !state.skipped[setKey(ex)];
@@ -2480,9 +2626,11 @@
     function completeSession() {
       if (firstPending() !== -1) return false;
       rollDates();
-      if (state.routine !== 'tarde' || !dayCounts()) return true;
+      if (!isStrength() || !dayCounts()) return true;
       state.daysDone[weekIdx()] = true;
       if (!state.history.includes(state.day)) state.history.push(state.day);
+      state.historyB = state.historyB.filter((d) => d !== state.day);
+      if (state.routine === 'tardeB') state.historyB.push(state.day);
       saveState();
       return true;
     }
@@ -2499,7 +2647,7 @@
     }
 
     const PHASE_NAMES = ['Semanas 1–2', 'Semanas 3–4', 'Semanas 5–6', 'Semanas 7–8', 'Semanas 9–10'];
-    const TITLES = { manana: 'Despierta el cuerpo', tarde: 'Fuerza con la pesa', noche: 'Estira y relaja' };
+    const TITLES = { manana: 'Despierta el cuerpo', tarde: 'Fuerza con la pesa', tardeB: 'Fuerza con la pesa', noche: 'Estira y relaja' };
 
     function minutesOf(r) {
       const previous = [state.routine, list];
@@ -2519,16 +2667,18 @@
       const day = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'][new Date().getDay()];
       $('homeDate').textContent = `${day} · ${PHASE_NAMES[state.phase]}`;
 
-      $('routineTabs').innerHTML = Object.entries(ROUTINES).map(([key, r]) => {
+      $('routineTabs').innerHTML = [['manana', 'Mañana'], [isStrength() ? state.routine : strengthDay(), 'Tarde'], ['noche', 'Noche']].map(([key, name]) => {
         const info = minutesOf(key);
-        const sub = info.done ? 'lista' : (key === 'tarde' && restDay ? 'descanso' : `${info.left} min`);
-        return `<button class="routine-tab ${key === state.routine ? 'active' : ''} ${info.done ? 'done' : ''}" data-r="${key}" aria-pressed="${key === state.routine}"><strong>${r.name}</strong><small>${sub}</small></button>`;
+        const sub = info.done ? 'lista' : (name === 'Tarde' && restDay ? 'descanso' : `${info.left} min`);
+        return `<button class="routine-tab ${key === state.routine ? 'active' : ''} ${info.done ? 'done' : ''}" data-r="${key}" aria-pressed="${key === state.routine}"><strong>${name}</strong><small>${sub}</small></button>`;
       }).join('');
       $('routineTabs').querySelectorAll('.routine-tab').forEach((b) => b.addEventListener('click', () => setRoutine(b.dataset.r)));
 
       $('homeTitle').textContent = pending === -1
         ? '¡Listo!'
-        : (state.routine === 'tarde' && restDay ? 'Hoy descansa la pesa' : TITLES[state.routine]);
+        : (isStrength() && restDay ? 'Hoy descansa la pesa' : TITLES[state.routine]);
+      $('btnSwapDay').style.display = isStrength() ? '' : 'none';
+      $('btnSwapDay').innerHTML = `<strong>${ROUTINES[state.routine].name}</strong> · Cambiar a ${state.routine === 'tarde' ? 'Día B' : 'Día A'}`;
       $('homeCount').textContent = `${done}/${total}`;
       $('homeTime').textContent = pending === -1 ? 'completa' : `unos ${minutesLeft()} min`;
       const C = 2 * Math.PI * 78;
@@ -2674,7 +2824,7 @@
       const p = CAM_PRESETS[camName];
       camState.targetYaw = p.yaw;
       camState.targetPitch = p.pitch;
-      camState.targetDist = p.dist;
+      camState.targetDist = p.dist + ((shownExercise() || {}).camBack || 0); // más lejos si la pesa pasa sobre la cabeza
       $('camName').textContent = CAM_NAMES[camName];
     }
 
@@ -2748,13 +2898,14 @@
       });
 
       let totalSets = 0, doneSets = 0;
-      EXERCISES.forEach((ex) => {
+      const strength = isStrength() ? state.routine : strengthDay();
+      listOf(strength).forEach((ex) => {
         const rx = getRx(ex);
         totalSets += rx.sets;
-        doneSets += Math.min(rx.sets, state.setsDone[ex.id] || 0);
+        doneSets += Math.min(rx.sets, state.setsDone[setKey(ex, strength)] || 0);
       });
       const pct = totalSets ? Math.round((doneSets / totalSets) * 100) : 0;
-      $('todayProgressTxt').textContent = `Hoy: ${doneSets}/${totalSets} series (${pct}%)`;
+      $('todayProgressTxt').textContent = `${ROUTINES[strength].name}: ${doneSets}/${totalSets} series (${pct}%)`;
 
       document.querySelectorAll('#readyChecklist input').forEach((inp) => {
         inp.checked = !!state.readyChecks[Number(inp.dataset.chk)];
@@ -2811,6 +2962,7 @@
       kb_chair: 'Ten la pesa y una silla sin ruedas, con el respaldo contra la pared',
       kb_chair_ref: 'Ten la pesa y una silla firme para dejarla',
       kb_chair_front: 'Ten la pesa y una silla sin ruedas, con el asiento contra la pared',
+      chair_side: 'Silla sin ruedas a tu lado, con el asiento contra la pared. Sin pesa',
       chair_front: 'Silla sin ruedas, con el asiento contra la pared. Sin pesa',
       wall: 'Una pared libre, sin pesa'
     };
@@ -2933,7 +3085,7 @@
     function showFinish() {
       openLayer();
       const week = state.daysDone.filter(Boolean).length;
-      const strength = state.routine === 'tarde';
+      const strength = isStrength();
       $('finishTitle').textContent = ROUTINES[state.routine].done;
       $('finishStats').textContent = strength && !dayCounts()
         ? 'Hoy saltaste más de la mitad, así que no marqué el día.'
@@ -3315,6 +3467,7 @@
     $('drawerBackdrop').addEventListener('click', dismissLayers);
 
     $('btnStart').addEventListener('click', () => startAt(Math.max(0, firstPending())));
+    $('btnSwapDay').addEventListener('click', swapDay);
     twoTaps($('btnReset'), 'Empezar de nuevo', 'Toca otra vez para borrar lo de hoy', () => resetToday());
     $('btnPlan').addEventListener('click', () => go('plan'));
     $('btnGuide').addEventListener('click', () => go('guide'));

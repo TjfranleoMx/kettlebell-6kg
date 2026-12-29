@@ -1,6 +1,6 @@
 # Kettlebell 6 kg · Guía 3D De Pie (App Android / GitHub Pages)
 
-Aplicación web instalable (PWA) con animación 3D interactiva 360°, 17 ejercicios 100% de pie pensados para cuidar las rodillas, respiración sincronizada y Modo Manos Libres. Optimizada para Android (incluyendo pantallas curvas pOLED 20:9 como el Motorola Edge 60 Fusion).
+Aplicación web instalable (PWA) con animación 3D interactiva 360°, 22 ejercicios 100% de pie pensados para cuidar las rodillas, respiración sincronizada y Modo Manos Libres. Optimizada para Android (incluyendo pantallas curvas pOLED 20:9 como el Motorola Edge 60 Fusion).
 
 ## Cómo publicarla en GitHub Pages
 1. Crea un repositorio público nuevo en GitHub (por ejemplo `kettlebell-6kg`).
@@ -12,13 +12,16 @@ Aplicación web instalable (PWA) con animación 3D interactiva 360°, 17 ejercic
 
 ## Tres rutinas, todas de pie
 - **Mañana** (6 ejercicios, sin pesa): movilidad y activación.
-- **Tarde** (12 ejercicios, con la pesa de 6 kg): fuerza. Es la única que marca el día en el calendario.
+- **Tarde** (con la pesa de 6 kg): fuerza. Es la única que marca el día en el calendario. Tiene dos versiones que se alternan solas:
+  - **Día A** (12 ejercicios): peso muerto, press de pecho, flexiones en la pared, sentadilla a la silla, cintura, remo y marcha del granjero.
+  - **Día B** (11 ejercicios): peso muerto con un pie atrás, press de hombro, remo, pierna al lado, curl de bíceps y marcha con la pesa al pecho.
+  - Toca el contrario al último que terminaste. El botón bajo el título lo cambia solo por hoy.
 - **Noche** (4 ejercicios, sin pesa): estiramiento y respiración.
 
 La app propone la que toca según la hora (antes de las 12, de 12 a 19, después).
 
 ## Seguridad y progreso
-- **Me duele** y **Saltar ejercicio** detienen la serie sin contarla. Si saltas más de la mitad de la tarde, el día no se marca.
+- **Me duele** y **Saltar ejercicio** detienen la serie sin contarla. Si saltas más de la mitad de la sesión de fuerza, el día no se marca.
 - Si sales de la app, la serie se queda en pausa hasta que toques **Reanudar**.
 - El plan tiene 5 etapas de dos semanas y 3 días de fuerza por semana.
 - **Mi plan → Guardar copia** descarga tu progreso; **Recuperar copia** lo suma a lo que ya hay.

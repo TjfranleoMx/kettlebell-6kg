@@ -13,6 +13,7 @@ const hook = `
   globalThis.__kb = {
     EXERCISES, state,
     build() { athlete = buildAthlete(); props = buildProps(); camera = new THREE.PerspectiveCamera(); },
+    strengthDay: () => strengthDay(), swapDay: () => swapDay(), home: () => renderHome(),
     ALL, ROUTINES, setRoutine: (r) => setRoutine(r), list: () => list,
     pose(i, u, err) { showErrorMode = err; updatePose(ALL[i], u * ALL[i].cycleSec); athlete.root.updateMatrixWorld(true); },
     get athlete() { return athlete; }, get props() { return props; },
@@ -73,7 +74,7 @@ check('sin Three.js la app arranca y muestra la lista', () => {
   assert.ok(els.drawerList && els.drawerList.innerHTML.includes('drawer-item'), 'lista vacía');
 });
 
-check('brazos y piernas sin estirarse, y la pesa en la mano (los 17 ejercicios, correcto y evitar)', () => {
+check('brazos y piernas sin estirarse, y la pesa en la mano (todos los ejercicios, correcto y evitar)', () => {
   const { kb } = boot(); kb.build();
   const bad = [];
   kb.ALL.forEach((ex, i) => [false, true].forEach((err) => {
@@ -113,6 +114,12 @@ check('manos apoyadas en el respaldo de la silla y en las paredes', () => {
     }
   }
   for (let s = 0; s < 20; s++) {
+    kb.pose(at('side_leg_raise'), s / 20, false);
+    const h = kb.athlete.joints.handL, c = kb.props.chair;
+    const top = new THREE.Vector3(0, 0.96, -0.20).applyAxisAngle(new THREE.Vector3(0, 1, 0), c.rotation.y).add(c.position);
+    if (h.distanceTo(top) > 0.04) { bad.push('pierna al lado: mano a ' + (h.distanceTo(top) * 100).toFixed(0) + ' cm del respaldo'); break; }
+  }
+  for (let s = 0; s < 20; s++) {
     kb.pose(at('wall_pushup'), s / 20, false);
     const z = kb.athlete.joints.handL.z;
     if (Math.abs(z - (kb.props.wall.position.z - 0.05)) > 0.03) { bad.push('pared: mano despegada'); break; }
@@ -147,13 +154,20 @@ const LEG = ['hip', 'knee', 'ankle'], ARM = ['sh', 'elbow', 'hand'], CYCLE = Arr
 check('de pie se ve derecho: rodillas casi rectas, también con los talones arriba', () => {
   const { kb } = boot(); kb.build();
   const bad = [];
-  const whole = ['warmup_shoulders', 'kb_chest_press', 'wall_pushup', 'kb_around_waist', 'cool_chest_open', 'wall_angels', 'calf_raises', 'chest_wall_stretch', 'belly_breath'];
+  const whole = ['warmup_shoulders', 'kb_chest_press', 'wall_pushup', 'kb_around_waist', 'cool_chest_open', 'wall_angels', 'calf_raises', 'chest_wall_stretch', 'belly_breath', 'kb_shoulder_press', 'side_leg_raise', 'kb_curl'];
   for (const { id } of kb.ALL) {
-    const limit = ['kb_chair_row', 'cool_chair_stretch', 'hip_circles'].includes(id) ? 28 : 14; // inclinado o en círculos: rodillas suaves
-    const deg = maxFlex(kb, id, LEG, whole.includes(id) || limit === 28 ? CYCLE : [0]);
+    const limit = ['kb_chair_row', 'cool_chair_stretch', 'hip_circles', 'kb_stagger_deadlift'].includes(id) ? 28 : 14; // inclinado, en círculos o con un pie atrás: rodillas suaves
+    const deg = maxFlex(kb, id, LEG, whole.includes(id) || (limit === 28 && id !== 'kb_stagger_deadlift') ? CYCLE : [0]);
     if (deg > limit) bad.push(id + ': ' + deg.toFixed(0) + '°');
   }
   assert.strictEqual(bad.length, 0, bad.join('\n'));
+});
+
+check('peso muerto con un pie atrás: la rodilla que carga casi no se dobla', () => {
+  const { kb } = boot(); kb.build();
+  const i = kb.ALL.findIndex((e) => e.id === 'kb_stagger_deadlift');
+  const deg = Math.max(...CYCLE.map((u) => { kb.pose(i, u, false); return flex(kb.athlete.joints, 'hipR', 'kneeR', 'ankleR'); }));
+  assert.ok(deg < 35, deg.toFixed(0) + '°');
 });
 
 check('estiramiento en silla: brazos largos todo el tiempo', () => {
@@ -181,7 +195,7 @@ check('60 cuadros parejos en pantalla de 120 Hz', () => {
   assert.strictEqual(gaps(60).length, 60, 'en 60 Hz no se pierde ninguno');
 });
 
-check('malla: sin valores rotos, normales hacia afuera y guías válidas en los 17', () => {
+check('malla: sin valores rotos, normales hacia afuera y guías válidas en todos', () => {
   const { kb } = boot(); kb.build();
   const bad = new Set();
   kb.ALL.forEach((ex, i) => [false, true].forEach((err) => {
@@ -273,7 +287,7 @@ check('de lejos: lado en grande e indicación corta mientras te mueves', () => {
   kb.skip(); assert.strictEqual(els.hfSide.textContent, 'Lado 2 de 2', 'al cambiar anuncia el que viene');
   kb.skip(); assert.strictEqual(els.hfSide.textContent, 'Lado 2 de 2');
   kb.skip(); assert.strictEqual(els.hfSide.textContent, '', 'en el descanso no');
-  for (const r of ['tarde', 'manana', 'noche']) {
+  for (const r of Object.keys(kb.ROUTINES)) {
     kb.setRoutine(r);
     kb.list().forEach((ex, i) => {
       kb.state.exIdx = i; kb.openHF(); kb.skip();
@@ -456,9 +470,12 @@ check('Me duele: detiene sin contar, y con dolor de pecho no ofrece seguir', () 
 
 check('progresión: cada etapa sube como mucho 25 % las repeticiones de fuerza', () => {
   const { kb } = boot();
-  const reps = [0, 1, 2, 3, 4].map((p) => kb.EXERCISES.slice(3, 10).filter((e) => !e.timed)
-    .reduce((sum, e) => sum + e.phases[p].sets * e.phases[p].reps * (e.unilateral ? 2 : 1), 0));
-  for (let p = 1; p < 5; p++) assert.ok(reps[p] > reps[p - 1] && reps[p] <= reps[p - 1] * 1.25, reps.join(' > '));
+  for (const r of ['tarde', 'tardeB']) {
+    const strength = kb.ROUTINES[r].blocks[1][1].map((id) => kb.ALL.find((e) => e.id === id));
+    const reps = [0, 1, 2, 3, 4].map((p) => strength.filter((e) => !e.timed)
+      .reduce((sum, e) => sum + e.phases[p].sets * e.phases[p].reps * (e.unilateral ? 2 : 1), 0));
+    for (let p = 1; p < 5; p++) assert.ok(reps[p] > reps[p - 1] && reps[p] <= reps[p - 1] * 1.25, r + ': ' + reps.join(' > '));
+  }
   kb.ALL.forEach((e) => assert.strictEqual(e.phases.length, 5, e.id));
   assert.strictEqual((html.match(/class="phase-btn/g) || []).length, 5, 'un botón por etapa');
 });
@@ -466,16 +483,16 @@ check('progresión: cada etapa sube como mucho 25 % las repeticiones de fuerza',
 check('segundo lado: el atleta hace el movimiento en espejo', () => {
   const { kb } = boot(); kb.build();
   const run = runner(kb);
-  for (const ex of kb.EXERCISES.filter((e) => e.unilateral).concat(kb.ALL.filter((e) => e.id === 'chest_wall_stretch'))) {
-    const i = kb.ALL.indexOf(ex), extra = i >= 12;
-    kb.setRoutine(extra ? 'noche' : 'tarde');
+  for (const ex of kb.ALL.filter((e) => e.unilateral && e.id !== 'hip_circles')) {
+    const i = kb.ALL.indexOf(ex);
+    kb.setRoutine(Object.keys(kb.ROUTINES).find((r) => kb.ROUTINES[r].blocks.some(([, ids]) => ids.includes(ex.id))));
     kb.state.exIdx = kb.list().indexOf(ex);
     kb.openHF(); kb.skip();
     const snap = () => { kb.pose(i, 0.3, false); return { ...kb.athlete.joints, ...Object.fromEntries(['wall', 'chair', 'kettlebell'].map((p) => [p, kb.props[p].visible ? kb.props[p].position.clone() : new THREE.Vector3()])) }; };
     const one = snap();
     kb.skip();
     const two = snap();
-    for (const [a, b] of [['handL', 'handR'], ['handR', 'handL'], ['kneeL', 'kneeR'], ['kettlebell', 'kettlebell'], ['wall', 'wall'], ['chair', 'chair']]) {
+    for (const [a, b] of [['handL', 'handR'], ['handR', 'handL'], ['kneeL', 'kneeR'], ['ankleL', 'ankleR'], ['ankleR', 'ankleL'], ['kettlebell', 'kettlebell'], ['wall', 'wall'], ['chair', 'chair']]) {
       const d = Math.hypot(one[a].x + two[b].x, one[a].y - two[b].y, one[a].z - two[b].z);
       assert.ok(d < 1e-6, ex.id + ': ' + a + ' a ' + d);
     }
@@ -503,6 +520,55 @@ check('respaldo: se recupera en otro celular, se suma a lo que hay y rechaza arc
   b.restore(JSON.stringify({ setsDone: { x: '<b>' }, history: ['<img>', 5], daysDone: [], phase: 99, plan: 2, day: b.state.day, week: b.state.week }));
   assert.ok(!b.backup().includes('<'), 'se coló texto raro');
   assert.strictEqual(b.state.phase, 2);
+});
+
+check('Día B: contenido, y marca el día sin tocar las series del Día A', () => {
+  const { kb, els } = boot();
+  const run = runner(kb);
+  kb.setRoutine('tardeB');
+  assert.strictEqual(kb.list().map((e) => e.id).join(), 'warmup_shoulders,warmup_hinge,warmup_march,kb_stagger_deadlift,kb_shoulder_press,kb_chair_row,side_leg_raise,kb_curl,kb_chest_march,cool_chest_open,cool_chair_stretch');
+  kb.openHF(); run('done', 200000);
+  assert.strictEqual(kb.state.setsDone['tardeB:kb_chair_row'], 2);
+  assert.strictEqual(kb.state.setsDone.kb_chair_row, undefined, 'marcó el Día A');
+  assert.strictEqual(kb.state.history.length, 1);
+  assert.strictEqual(kb.state.historyB.join(), kb.state.day);
+  assert.ok(kb.state.daysDone.includes(true), 'calendario');
+  assert.ok(els.finishStats.textContent.includes('Esta semana llevas 1 día'));
+  assert.ok(els.todayProgressTxt.textContent.includes('100%'), els.todayProgressTxt.textContent);
+});
+
+check('alternancia: toca el contrario al último terminado, y se puede cambiar por hoy', () => {
+  assert.strictEqual(boot().kb.strengthDay(), 'tarde', 'sin historial empieza en A');
+  // progreso de la v1.7.0: todo cuenta como A, y nada se pierde
+  const { kb } = boot({ stored: { setsDone: { kb_deadlift: 1 }, history: ['2026-12-9', '2026-12-10'], daysDone: [true, false, false, false, false, false, false], phase: 2, plan: 5 } });
+  assert.strictEqual(kb.strengthDay(), 'tardeB');
+  assert.strictEqual(kb.state.history.length, 2); assert.strictEqual(kb.state.phase, 2); assert.strictEqual(kb.state.setsDone.kb_deadlift, 1);
+  // cuenta la fecha más reciente, aunque el respaldo la haya dejado en desorden
+  kb.state.history = ['2026-12-10', '2026-12-9']; kb.state.historyB = ['2026-12-10'];
+  assert.strictEqual(kb.strengthDay(), 'tarde');
+  // cambio a mano: vale por hoy
+  kb.setRoutine('tarde'); kb.swapDay();
+  assert.strictEqual(kb.state.routine, 'tardeB'); assert.strictEqual(kb.strengthDay(), 'tardeB');
+  kb.rollDates(new Date(2030, 0, 5));
+  assert.strictEqual(kb.strengthDay(), 'tarde', 'al día siguiente vuelve a tocar el que era');
+  // al terminar, hoy se queda en el mismo y mañana toca el otro
+  const c = boot().kb;
+  c.list().forEach((e) => { c.state.setsDone[e.id] = 9; }); c.complete();
+  assert.strictEqual(c.strengthDay(), 'tarde');
+  c.rollDates(new Date(2030, 0, 5));
+  assert.strictEqual(c.strengthDay(), 'tardeB');
+});
+
+check('respaldo: conserva qué días fueron B', () => {
+  const a = boot().kb;
+  a.state.history = ['2027-1-4', '2027-1-6']; a.state.historyB = ['2027-1-6', '<b>']; a.state.setsDone = { 'tardeB:kb_curl': 2 };
+  const b = boot().kb;
+  b.restore(a.backup());
+  assert.strictEqual(b.state.historyB.join(), '2027-1-6');
+  assert.strictEqual(b.state.setsDone['tardeB:kb_curl'], 2);
+  assert.strictEqual(b.strengthDay(), 'tarde');
+  const old = JSON.parse(a.backup()); delete old.historyB;
+  boot().kb.restore(JSON.stringify(old)); // una copia de la v1.7.0 también sirve
 });
 
 check('el Service Worker precachea archivos que existen, incluido el motor 3D', () => {
