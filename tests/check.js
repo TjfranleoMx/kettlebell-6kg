@@ -21,6 +21,7 @@ const hook = `
     skip: () => skipStage(), complete: () => completeSession(), hfClock: (now) => hfClock(now),
     shown: () => shownExercise(), reset: () => resetToday(),
     skipExercise: () => skipExercise(), pain: (z) => showPain(z), softer: () => softer(),
+    frameDue: (now, last) => frameDue(now, last),
     backup: () => JSON.stringify(state), restore: (text) => restoreBackup(text)
   };
 `;
@@ -102,7 +103,7 @@ check('manos apoyadas en el respaldo de la silla y en las paredes', () => {
     for (let s = 0; s < 20; s++) {
       kb.pose(at(id), s / 20, false);
       const c = kb.props.chair;
-      const top = new THREE.Vector3(0, 0.90, -0.20).applyAxisAngle(new THREE.Vector3(0, 1, 0), c.rotation.y).add(c.position);
+      const top = new THREE.Vector3(0, 0.96, -0.20).applyAxisAngle(new THREE.Vector3(0, 1, 0), c.rotation.y).add(c.position);
       for (const d of hands) {
         const h = kb.athlete.joints['hand' + d];
         const off = Math.max(Math.abs(h.y - top.y), Math.abs(h.z - top.z));
@@ -133,6 +134,51 @@ check('manos apoyadas en el respaldo de la silla y en las paredes', () => {
   kb.pose(at('calf_raises'), 0.5, false); const high = kb.athlete.joints.ankleL.y;
   if (high - low < 0.04) bad.push('talones: casi no suben');
   assert.strictEqual(bad.length, 0, bad.join('\n'));
+});
+
+// Grados que se dobla una articulación (0 = recta)
+const flex = (j, a, b, c) => j[b].clone().sub(j[a]).angleTo(j[c].clone().sub(j[b])) * 180 / Math.PI;
+const maxFlex = (kb, id, joints, us) => {
+  const i = kb.ALL.findIndex((e) => e.id === id);
+  return Math.max(...us.flatMap((u) => { kb.pose(i, u, false); return ['L', 'R'].map((d) => flex(kb.athlete.joints, ...joints.map((n) => n + d))); }));
+};
+const LEG = ['hip', 'knee', 'ankle'], ARM = ['sh', 'elbow', 'hand'], CYCLE = Array.from({ length: 40 }, (_, i) => i / 40);
+
+check('de pie se ve derecho: rodillas casi rectas, también con los talones arriba', () => {
+  const { kb } = boot(); kb.build();
+  const bad = [];
+  const whole = ['warmup_shoulders', 'kb_chest_press', 'wall_pushup', 'kb_around_waist', 'cool_chest_open', 'wall_angels', 'calf_raises', 'chest_wall_stretch', 'belly_breath'];
+  for (const { id } of kb.ALL) {
+    const limit = ['kb_chair_row', 'cool_chair_stretch', 'hip_circles'].includes(id) ? 28 : 14; // inclinado o en círculos: rodillas suaves
+    const deg = maxFlex(kb, id, LEG, whole.includes(id) || limit === 28 ? CYCLE : [0]);
+    if (deg > limit) bad.push(id + ': ' + deg.toFixed(0) + '°');
+  }
+  assert.strictEqual(bad.length, 0, bad.join('\n'));
+});
+
+check('estiramiento en silla: brazos largos todo el tiempo', () => {
+  const { kb } = boot(); kb.build();
+  const deg = maxFlex(kb, 'cool_chair_stretch', ARM, CYCLE);
+  assert.ok(deg < 30, 'codos a ' + deg.toFixed(0) + '°');
+});
+
+check('cabeza y manos: una sola pieza cada una', () => {
+  const { kb } = boot(); kb.build();
+  const meshes = (o) => { let n = 0; o.traverse((c) => { if (c.isMesh) n++; }); return n; };
+  assert.strictEqual(meshes(kb.athlete.headGroup), 1);
+  for (const h of kb.athlete.hands) assert.strictEqual(meshes(h.userData.fist) + meshes(h.userData.open), 2);
+});
+
+check('60 cuadros parejos en pantalla de 120 Hz', () => {
+  const { kb } = boot();
+  const gaps = (hz) => {
+    let last = 0; const out = [];
+    for (let i = 1; i <= hz; i++) { const now = i * 1000 / hz; if (kb.frameDue(now, last)) { out.push(now - last); last = now; } }
+    return out;
+  };
+  assert.strictEqual(gaps(120).length, 60);
+  assert.ok(gaps(120).every((g) => Math.abs(g - 1000 / 60) < 0.01), 'intervalos desparejos');
+  assert.strictEqual(gaps(60).length, 60, 'en 60 Hz no se pierde ninguno');
 });
 
 check('malla: sin valores rotos, normales hacia afuera y guías válidas en los 17', () => {
@@ -206,6 +252,34 @@ check('Manos Libres: cambio de lado, descanso y avance de serie y ejercicio', ()
   run('prep'); assert.strictEqual(kb.EXERCISES[kb.state.exIdx].id, row.id, 'falta la serie 2');
   run('rest'); assert.strictEqual(kb.state.setsDone[row.id], 2);
   run('prep'); assert.strictEqual(kb.EXERCISES[kb.state.exIdx].id, 'kb_suitcase_march', 'debe avanzar de ejercicio');
+});
+
+check('primera serie: 12 s para prepararte; entre series, 5', () => {
+  const { kb } = boot();
+  const run = runner(kb);
+  kb.state.exIdx = idx(kb, 'kb_deadlift');
+  kb.openHF(); assert.strictEqual(kb.hf().dur, 12);
+  run('rest'); run('prep'); assert.strictEqual(kb.hf().dur, 5, 'segunda serie');
+  kb.softer(); assert.strictEqual(kb.hf().dur, 12, 'acabas de tocar el teléfono');
+  run('rest'); run('prep');
+  assert.strictEqual(kb.hf().dur, 12, 'primera serie del siguiente ejercicio');
+});
+
+check('de lejos: lado en grande e indicación corta mientras te mueves', () => {
+  const { kb, els } = boot();
+  kb.state.exIdx = idx(kb, 'kb_chair_row');
+  kb.openHF(); assert.strictEqual(els.hfSide.textContent, 'Lado 1 de 2');
+  kb.skip(); assert.strictEqual(els.hfSide.textContent, 'Lado 1 de 2');
+  kb.skip(); assert.strictEqual(els.hfSide.textContent, 'Lado 2 de 2', 'al cambiar anuncia el que viene');
+  kb.skip(); assert.strictEqual(els.hfSide.textContent, 'Lado 2 de 2');
+  kb.skip(); assert.strictEqual(els.hfSide.textContent, '', 'en el descanso no');
+  for (const r of ['tarde', 'manana', 'noche']) {
+    kb.setRoutine(r);
+    kb.list().forEach((ex, i) => {
+      kb.state.exIdx = i; kb.openHF(); kb.skip();
+      for (let s = 0; s < 40; s++) { kb.hfTick(0.2); assert.ok(els.hfCue.textContent.length <= 35, ex.id + ': ' + els.hfCue.textContent); }
+    });
+  }
 });
 
 check('saltar pasos avanza sin esperar', () => {

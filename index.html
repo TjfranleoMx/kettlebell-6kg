@@ -397,13 +397,22 @@
     #hfSeries { color: var(--muted); font-size: 0.86rem; }
     .hf-wake-pill { display: block; color: var(--teal); font-size: 0.75rem; }
     #btnVoiceHf.off { color: var(--muted); opacity: 0.6; }
-    #hfStatus { font-size: 1.15rem; font-weight: 700; margin-top: 8px; min-height: 1.4em; }
-    .hf-ring-wrap { position: relative; width: min(72vw, 36vh, 300px); aspect-ratio: 1; margin: 8px auto; flex-shrink: 0; }
+    /* --far: letras de unos 6 mm en el Motorola, para leer a 2 metros */
+    .hf-workout { --far: min(48px, 11.6vw); }
+    #hfStatus { font-size: 1.3rem; font-weight: 700; line-height: 1.2; }
+    #hfSide, #hfBreath, .hf-overlay:not([data-stage="work"]) #hfStatus { font-size: var(--far); font-weight: 800; line-height: 1.05; }
+    .hf-overlay[data-stage="prep"] #hfStatus, .hf-overlay[data-stage="switch"] #hfStatus { font-size: calc(var(--far) * 0.84); }
+    #hfSide { color: #FFC400; white-space: nowrap; margin-top: 6px; }
+    #hfSide:empty { display: none; }
+    .hf-row { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 6px 0; flex-shrink: 0; }
+    .hf-now { flex: 1; min-width: 0; }
+    .hf-ring-wrap { position: relative; width: min(38vw, 20vh, 156px); aspect-ratio: 1; flex-shrink: 0; }
     .hf-ring-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
     #hfPulse { position: absolute; inset: 12%; border-radius: 50%; background: rgba(0,229,195,0.14); border: 3px solid var(--teal); }
-    .hf-big-num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: min(24vw, 13vh, 7rem); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
-    #hfBreath { font-size: 2.1rem; font-weight: 800; min-height: 1.3em; line-height: 1.3; }
-    #hfCue { color: #D9D5EA; font-size: 1.02rem; line-height: 1.35; max-width: 340px; margin: 0 auto; }
+    .hf-big-num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: min(20vw, 11vh, 5.2rem); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+    /* Alto fijo de 3 renglones: el atleta no cambia de tamaño con cada indicación */
+    #hfCue { font-size: var(--far); font-weight: 700; line-height: 1.05; height: 3.15em; display: flex; align-items: center; justify-content: center; flex-shrink: 0; text-wrap: balance; }
+    .hf-overlay[data-stage="prep"] #hfCue { font-size: 1.7rem; line-height: 1.2; height: auto; min-height: 4.8em; }
     #hfStage { flex: 1; min-height: 0; margin: 4px 0 10px; }
     #hfStage canvas { border-radius: 24px; background: radial-gradient(120% 90% at 50% 20%, #3A2F66 0%, #1A1730 60%, #15131F 100%); }
     #hfStage canvas { pointer-events: none; }
@@ -412,12 +421,13 @@
     .hf-overlay[data-stage="rest"] .hf-bar { display: block; }
     /* Descanso: la cuenta arriba y el siguiente ejercicio en grande */
     .hf-overlay[data-stage="rest"] #hfPulse, .hf-overlay[data-stage="rest"] .hf-ring-wrap svg, .hf-overlay[data-stage="rest"] #hfCue { display: none; }
-    .hf-overlay[data-stage="rest"] .hf-ring-wrap { width: auto; aspect-ratio: auto; margin: 0; }
+    .hf-overlay[data-stage="rest"] .hf-ring-wrap { width: auto; aspect-ratio: auto; }
+    .hf-overlay[data-stage="rest"] .hf-now { flex: none; }
     .hf-overlay[data-stage="rest"] .hf-big-num { position: static; font-size: min(20vw, 10vh, 5rem); }
     #hfNext, #hfTips { display: none; flex-shrink: 0; }
     .hf-overlay[data-stage="rest"] #hfNext { display: block; }
-    #hfNextName { display: block; font-size: 1.2rem; line-height: 1.2; text-wrap: balance; }
-    #hfPrep { display: block; margin-top: 3px; color: #B8F23D; font-size: 0.9rem; font-weight: 600; }
+    #hfNextName { display: block; font-size: 2rem; line-height: 1.2; text-wrap: balance; }
+    #hfPrep { display: block; margin-top: 3px; color: #B8F23D; font-size: 1.2rem; line-height: 1.25; font-weight: 600; }
     .hf-overlay[data-stage="rest"] #hfTips { display: block; }
     #hfTips { list-style: none; margin: 0 0 12px; padding: 0; text-align: left; color: #D9D5EA; font-size: 0.92rem; line-height: 1.32; }
     #hfTips li { position: relative; padding-left: 16px; margin-top: 4px; }
@@ -737,17 +747,22 @@
       <button class="icon-btn" id="btnVoiceHf" aria-label="Voz"><svg class="ico"><use href="#i-voice"/></svg></button>
     </div>
     <div class="hf-workout">
-      <div id="hfStatus">Prepárate</div>
+      <div id="hfSide"></div>
+      <div class="hf-row">
       <div class="hf-ring-wrap">
         <div id="hfPulse"></div>
         <svg viewBox="0 0 210 210">
           <circle cx="105" cy="105" r="100" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="7"/>
           <circle id="hfRing" cx="105" cy="105" r="100" fill="none" stroke="#FF6B1A" stroke-width="7" stroke-linecap="round" stroke-dasharray="628.3" stroke-dashoffset="0"/>
         </svg>
-        <div class="hf-big-num" id="hfBigNum">5</div>
+        <div class="hf-big-num" id="hfBigNum">12</div>
+      </div>
+      <div class="hf-now">
+        <div id="hfBreath" class="breath-phase-inhale" aria-live="polite"></div>
+        <div id="hfStatus">Prepárate</div>
+      </div>
       </div>
       <div class="hf-bar"><div id="hfBar"></div></div>
-      <div id="hfBreath" class="breath-phase-inhale" aria-live="polite"></div>
       <div id="hfCue"></div>
       <div id="hfNext"><strong id="hfNextName"></strong><span id="hfPrep"></span></div>
       <div id="hfStage"></div>
@@ -1004,7 +1019,7 @@
         unilateral: true,
         cycleSec: 3.6,
         breathMode: 'steady',
-        switchStatus: '¡CAMBIA EL SENTIDO!',
+        switchStatus: '¡Cambia!',
         switchCue: 'Ahora pasa la pesa hacia el otro lado',
         muscles: { primary: ['core'], core: ['lowBack', 'shoulders'] },
         phases: [
@@ -1103,7 +1118,7 @@
       },
       {
         id: 'cool_chair_stretch',
-        tags: [['handL', 'Manos en respaldo', null, true], ['back', 'Espalda larga', null, false], ['head', 'Cuello relajado', 'Cuello forzado', true], ['knee', 'Rodillas suaves', null, true]],
+        tags: [['back', 'Espalda larga', null, false], ['handL', 'Manos en respaldo', null, true], ['head', 'Cuello relajado', 'Cuello forzado', true], ['knee', 'Rodillas suaves', null, true]],
         spineLine: true,
         block: 'ENFRIAMIENTO',
         name: 'Estiramiento de Espalda en Silla',
@@ -1148,7 +1163,7 @@
         id: 'hip_circles', block: 'MAÑANA', name: 'Círculos de cadera', target: 'Cadera, espalda baja y cintura',
         tags: [['hip', 'Círculos suaves', 'Demasiado grandes', false], ['chest', 'Torso quieto', 'Torso bamboleando', true], ['feet', 'Pies firmes', null, true]],
         prop: 'none', defaultCam: 'front', timed: true, unilateral: true, cycleSec: 4.0, breathMode: 'steady',
-        switchStatus: '¡CAMBIA EL SENTIDO!', switchCue: 'Ahora gira hacia el otro lado',
+        switchStatus: '¡Cambia!', switchCue: 'Ahora gira hacia el otro lado',
         muscles: { primary: ['lowBack'], core: ['core'] },
         phases: [{ sets: 1, reps: 40, rest: 15 }, { sets: 1, reps: 50, rest: 15 }, { sets: 1, reps: 60, rest: 15 }],
         cues: ['Manos en la cintura, pies al ancho de la cadera y rodillas flojas.',
@@ -1387,6 +1402,24 @@
       return m;
     }
 
+    // Junta las piezas de un grupo en una sola malla; el color de cada una queda en sus vértices
+    function fuse(group) {
+      const pos = [], nor = [], clr = [], idx = [];
+      group.children.forEach((m) => {
+        m.updateMatrix();
+        const g = m.geometry.clone().applyMatrix4(m.matrix), base = pos.length / 3, c = m.material.color;
+        g.index.array.forEach((i) => idx.push(base + i));
+        pos.push(...g.attributes.position.array);
+        nor.push(...g.attributes.normal.array);
+        for (let i = 0; i < g.attributes.position.count; i++) clr.push(c.r, c.g, c.b);
+      });
+      const geo = new THREE.BufferGeometry();
+      geo.setIndex(idx);
+      [['position', pos], ['normal', nor], ['color', clr]].forEach(([k, v]) => geo.setAttribute(k, new THREE.Float32BufferAttribute(v, 3)));
+      group.clear();
+      addMesh(group, geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 }));
+    }
+
     // Malla continua: anillos a lo largo de una curva que pasa por las articulaciones
     const RAD = 20, SUB = 6;
     const RING = Array.from({ length: RAD }, (_, j) => [Math.cos(j / RAD * Math.PI * 2), Math.sin(j / RAD * Math.PI * 2)]);
@@ -1410,7 +1443,7 @@
       mesh.receiveShadow = true;
       mesh.frustumCulled = false;
       mesh.userData.tube = RAD;
-      const p = V(0, 0, 0), t = V(0, 0, 0), u = V(0, 0, 0), v = V(0, 0, 0);
+      const t = V(0, 0, 0), u = V(0, 0, 0), v = V(0, 0, 0), centers = Array.from({ length: rings }, () => V(0, 0, 0));
       // Normales a partir de los vecinos (sin crear objetos en cada cuadro)
       function normals() {
         for (let i = 0; i < rings; i++) {
@@ -1426,16 +1459,18 @@
           }
         }
       }
-      // pts: centros · rad: [ancho, fondo] · paint(estación, seno) -> color · sides: eje lateral abajo y arriba
+      // pts: centros · rad: [ancho, fondo] · paint(estación[, seno]) -> color, por anillo si no usa el seno · sides: eje lateral abajo y arriba
       // paintKey: los colores solo se recalculan cuando cambia
       return (pts, rad, paint, sides, paintKey = '') => {
         const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
         const repaint = painted !== paintKey;
         painted = paintKey;
+        centers.forEach((c, i) => curve.getPoint(i / (rings - 1), c));
         for (let i = 0; i < rings; i++) {
+          const p = centers[i];
+          let c;
           const f = i / (rings - 1), s = i / SUB, k = Math.min(stations - 2, Math.floor(s)), a = s - k;
-          curve.getPoint(f, p);
-          curve.getTangent(Math.min(0.999, Math.max(0.001, f)), t).normalize();
+          t.subVectors(centers[Math.min(rings - 1, i + 1)], centers[Math.max(0, i - 1)]).normalize();
           if (sides) u.copy(sides[0]).lerp(sides[1], f);
           else if (i === 0) u.set(Math.abs(t.x) > 0.8 ? 0 : 1, 0, Math.abs(t.x) > 0.8 ? 1 : 0);
           u.addScaledVector(t, -u.dot(t)).normalize();
@@ -1448,7 +1483,7 @@
             pos[n + 1] = p.y + u.y * cs * rx + v.y * sn * rz;
             pos[n + 2] = p.z + u.z * cs * rx + v.z * sn * rz;
             if (repaint) {
-              const c = paint(s, sn);
+              if (j === 0 || paint.length > 1) c = paint(s, sn);
               clr[n] = c.r; clr[n + 1] = c.g; clr[n + 2] = c.b;
             }
           }
@@ -1589,6 +1624,7 @@
       });
       addMesh(head, new THREE.SphereGeometry(0.015, 16, 12), skinM, 0, -0.02, 0.097).scale.set(0.9, 1.25, 1);
       addMesh(head, new THREE.BoxGeometry(0.036, 0.007, 0.008), mat(col('#8A4A3C')), 0, -0.056, 0.087);
+      fuse(head);
 
       // Manos: puño que rodea el asa o el respaldo (origen = lo que agarra) y palma abierta
       const hands = [-1, 1].map((k) => {
@@ -1603,6 +1639,8 @@
         addMesh(fist, new THREE.SphereGeometry(0.013, 12, 10), skinM, -k * 0.036, 0.004, 0.02).scale.set(1, 1.7, 1);
         addMesh(open, new THREE.SphereGeometry(0.036, 18, 14), skinM, 0, 0.006, 0).scale.set(1.0, 1.1, 0.45);
         addMesh(open, new THREE.SphereGeometry(0.012, 12, 10), skinM, -k * 0.04, 0, 0).scale.set(1, 2.1, 1);
+        fuse(fist);
+        fuse(open);
         g.add(fist, open);
         g.userData = { fist, open };
         root.add(g);
@@ -1656,8 +1694,8 @@
       const woodMat = mat(col('#D0813F'), 0.6);
       const frameMat = mat(col('#3A3A48'), 0.5, { metalness: 0.4 });
       addMesh(chair, new THREE.BoxGeometry(0.46, 0.04, 0.44), woodMat, 0, 0.46, 0).receiveShadow = true;
-      addMesh(chair, new THREE.BoxGeometry(0.46, 0.2, 0.036), woodMat, 0, 0.80, -0.20);
-      [[-0.20, -0.20, 0.90], [0.20, -0.20, 0.90], [-0.20, 0.19, 0.46], [0.20, 0.19, 0.46]].forEach(([x, z, h]) => {
+      addMesh(chair, new THREE.BoxGeometry(0.46, 0.2, 0.036), woodMat, 0, 0.86, -0.20);
+      [[-0.20, -0.20, 0.96], [0.20, -0.20, 0.96], [-0.20, 0.19, 0.46], [0.20, 0.19, 0.46]].forEach(([x, z, h]) => {
         addMesh(chair, new THREE.CylinderGeometry(0.018, 0.015, h, 10), frameMat, x, h / 2, z);
       });
 
@@ -1729,17 +1767,19 @@
       return 1.0 - smoothEase((u - 0.56) / 0.44);
     }
 
+    const STAND = 0.925; // altura de la pelvis de pie: rodillas casi rectas, sin bloquearlas
+
     // Objetivos de la postura en el punto u (0..1) de la repetición. No toca la escena.
     function poseTargets(ex, u, err) {
       const w = repWave(u);
 
       // Default standing posture
-      let pelX = 0, pelY = 0.89, pelZ = 0;
+      let pelX = 0, pelY = STAND, pelZ = 0;
       let pelPitch = 0, corePitch = 0, chestPitch = 0, torsoYaw = 0, torsoRoll = 0, headPitch = 0;
       let footL = new THREE.Vector3(-0.145, 0.0, 0.02);
       let footR = new THREE.Vector3( 0.145, 0.0, 0.02);
-      let handL = new THREE.Vector3(-0.24, 0.84, 0.06);
-      let handR = new THREE.Vector3( 0.24, 0.84, 0.06);
+      let handL = new THREE.Vector3(-0.24, 0.875, 0.06);
+      let handR = new THREE.Vector3( 0.24, 0.875, 0.06);
       let elbowPoleL = new THREE.Vector3(-0.6, -0.2, -0.8);
       let elbowPoleR = new THREE.Vector3( 0.6, -0.2, -0.8);
       let kneePoleL = new THREE.Vector3(-0.08, 0.0, 1.0);
@@ -1760,19 +1800,19 @@
         const ang = u * Math.PI * 2;
         const r = err ? 0.18 : 0.26;
         const shLift = err ? 0.14 : 0;
-        handL.set(-0.34, 1.18 + Math.sin(ang) * r + shLift, 0.05 + Math.cos(ang) * r);
-        handR.set( 0.34, 1.18 + Math.sin(ang) * r + shLift, 0.05 + Math.cos(ang) * r);
+        handL.set(-0.34, 1.215 + Math.sin(ang) * r + shLift, 0.05 + Math.cos(ang) * r);
+        handR.set( 0.34, 1.215 + Math.sin(ang) * r + shLift, 0.05 + Math.cos(ang) * r);
         if (err) corePitch = -0.18;
       }
       else if (ex.id === 'warmup_hinge') {
         const hinge = w * 0.72;
         pelZ = -0.18 * w;
-        pelY = 0.89 - 0.06 * w;
+        pelY = STAND - 0.06 * w;
         pelPitch = hinge;
         corePitch = err ? 0.42 * w : 0.02;
         chestPitch = err ? 0.32 * w : 0.02;
         headPitch = -hinge * 0.35;
-        if (err) { pelZ = -0.05 * w; pelY = 0.89 - 0.14 * w; }
+        if (err) { pelZ = -0.05 * w; pelY = STAND - 0.175 * w; }
         handL.set(-0.18, pelY + 0.08, pelZ + 0.04);
         handR.set( 0.18, pelY + 0.08, pelZ + 0.04);
       }
@@ -1782,8 +1822,8 @@
         const maxH = err ? 0.36 : 0.20;
         footL.set(-0.14, liftL * maxH, 0.02 + liftL * 0.12);
         footR.set( 0.14, liftR * maxH, 0.02 + liftR * 0.12);
-        handL.set(-0.24, 0.94 + liftR * 0.14, 0.06 + liftR * 0.18 - liftL * 0.10);
-        handR.set( 0.24, 0.94 + liftL * 0.14, 0.06 + liftL * 0.18 - liftR * 0.10);
+        handL.set(-0.24, 0.975 + liftR * 0.14, 0.06 + liftR * 0.18 - liftL * 0.10);
+        handR.set( 0.24, 0.975 + liftL * 0.14, 0.06 + liftL * 0.18 - liftR * 0.10);
         if (err) corePitch = -0.22 * (liftL + liftR);
       }
       else if (ex.id === 'kb_deadlift') {
@@ -1791,12 +1831,12 @@
         chairPos.set(-0.62, 0, -0.18); chairYaw = 0.3; // del lado contrario a la cámara de perfil
         const hinge = w * 1.05;
         pelZ = err ? -0.06 * w : -0.22 * w;
-        pelY = err ? 0.89 - 0.05 * w : 0.89 - 0.12 * w;
+        pelY = STAND - (err ? 0.05 : 0.09) * w;
         pelPitch = err ? hinge * 0.52 : hinge;
         corePitch = err ? 0.56 * w : 0.02;
         chestPitch = err ? 0.38 * w : 0.02;
         headPitch = -hinge * 0.28;
-        const kbY = 0.90 - 0.37 * w;
+        const kbY = 0.935 - 0.385 * w;
         const kbZ = err ? 0.16 + 0.26 * w : 0.165 + 0.035 * w;
         kbPos.set(0, kbY, kbZ);
         handL.set(-0.045, kbY, kbZ);
@@ -1806,7 +1846,7 @@
         showKB = true; grip = ['L', 'R'];
         const push = w;
         const kbZ = 0.22 + push * (err ? 0.06 : 0.28);
-        const kbY = err ? 1.18 - push * 0.14 : 1.24;
+        const kbY = err ? 1.215 - push * 0.14 : 1.275;
         if (err) { corePitch = -0.22 * push; pelZ = 0.06 * push; }
         kbPos.set(0, kbY, kbZ);
         kbRot.set(0.35 * push, 0, 0);
@@ -1822,8 +1862,8 @@
         const leanBase = 0.30;
         const lean = leanBase + w * 0.24;
         pelPitch = lean;
-        pelZ = -0.28 + Math.sin(lean) * 0.88;
-        pelY = Math.cos(lean) * 0.89;
+        pelZ = -0.29 + Math.sin(lean) * 0.86; // gira sobre el tobillo, con las piernas rectas
+        pelY = 0.065 + Math.cos(lean) * 0.86;
         if (err) {
           pelZ += 0.14 * w; // cadera hundida: baja además de irse hacia la pared
           pelY -= 0.12 * w;
@@ -1838,7 +1878,7 @@
         showKB = true; showChair = true; grip = ['L', 'R'];
         chairPos.set(0, 0, -0.42); chairYaw = 0;
         const dip = w;
-        pelY = 0.89 - 0.34 * dip;
+        pelY = STAND - 0.375 * dip;
         pelZ = err ? 0.04 * dip : -0.25 * dip;
         pelPitch = err ? 0.12 * dip : 0.34 * dip;
         if (err) {
@@ -1861,37 +1901,38 @@
         const rx = 0.27, rz = 0.23;
         const kx = Math.sin(theta) * rx;
         const kz = Math.cos(theta) * rz;
-        kbPos.set(kx, 0.95, kz);
+        kbPos.set(kx, 0.985, kz);
         grip = [kx >= 0 ? 'R' : 'L'];
         kbRot.set(0, theta, 0);
         if (err) {
           pelX = -kx * 0.38;
+          pelY -= Math.abs(kx) * 0.12;
           torsoRoll = kx * 0.45;
         }
         // Smooth hand handoff front & back
         if (kx >= 0) {
           handR.copy(kbPos);
-          handL.set(-0.22, 0.92, kz > 0 ? 0.14 : -0.14);
+          handL.set(-0.22, 0.955, kz > 0 ? 0.14 : -0.14);
         } else {
           handL.copy(kbPos);
-          handR.set(0.22, 0.92, kz > 0 ? 0.14 : -0.14);
+          handR.set(0.22, 0.955, kz > 0 ? 0.14 : -0.14);
         }
       }
       else if (ex.id === 'kb_chair_row') {
         showKB = true; showChair = true; grip = ['R'];
         chairPos.set(-0.15, 0, 0.66); chairYaw = 0; // respaldo hacia el atleta, en z = 0.46
         footL.set(-0.15, 0, 0.06);
-        footR.set( 0.15, 0, -0.14);
-        pelY = 0.85; pelZ = -0.12;
+        footR.set( 0.15, 0, -0.26);
+        pelY = 0.894; pelZ = -0.12;
         pelPitch = 0.56;
         if (err) {
           torsoYaw = 0.38 * w;
           corePitch = 0.30;
         }
         // Left hand braced solidly on chair backrest
-        handL.set(-0.17, 0.915, 0.46);
+        handL.set(-0.17, 0.97, 0.46);
         // Right arm rows kettlebell to hip
-        const rowY = 0.75 + w * 0.23;
+        const rowY = 0.785 + w * 0.23;
         const rowZ = 0.18 - w * 0.24;
         kbRot.set(0, Math.PI / 2, 0); // asa de frente a atrás
         kbPos.set(0.26, rowY, rowZ);
@@ -1907,38 +1948,39 @@
         if (err) {
           torsoRoll = -0.24; // Leaning toward the kettlebell side!
           pelX = -0.05;
+          pelY -= 0.02;
         }
         const kx = err ? 0.34 : 0.27;
-        const ky = err ? 0.81 : 0.865;
+        const ky = err ? 0.845 : 0.90;
         kbRot.set(0, Math.PI / 2, 0);
         kbPos.set(kx, ky, 0.02);
         handR.copy(kbPos);
-        handL.set(-0.28, 0.92, 0.06);
+        handL.set(-0.28, 0.955, 0.06);
       }
       else if (ex.id === 'cool_chest_open') {
         const open = w;
-        handL.set(-0.24 - open * 0.36, 1.18 + open * 0.06, 0.20 - open * 0.30);
-        handR.set( 0.24 + open * 0.36, 1.18 + open * 0.06, 0.20 - open * 0.30);
+        handL.set(-0.24 - open * 0.36, 1.215 + open * 0.06, 0.20 - open * 0.30);
+        handR.set( 0.24 + open * 0.36, 1.215 + open * 0.06, 0.20 - open * 0.30);
         chestPitch = -0.08 * open;
         if (err) { corePitch = -0.26 * open; pelZ = 0.09 * open; }
       }
       else if (ex.id === 'cool_chair_stretch') {
         showChair = true;
         chairPos.set(0, 0, 0.57); chairYaw = 0; // respaldo hacia el atleta, en z = 0.37
-        const st = 0.65 + 0.35 * w;
-        footL.set(-0.16, 0, -0.26);
-        footR.set( 0.16, 0, -0.26);
-        pelY = 0.87 - 0.06 * st;
-        pelZ = -0.26 - 0.12 * st;
-        pelPitch = 0.92 * st;
+        // dos pasos atrás: la cadera se aleja y los brazos quedan largos
+        footL.set(-0.16, 0, -0.50);
+        footR.set( 0.16, 0, -0.50);
+        pelY = 0.90;
+        pelZ = -0.462 - 0.156 * w;
+        pelPitch = 0.80 + 0.35 * w;
         headPitch = err ? -0.65 : -0.12;
-        handL.set(-0.18, 0.91, 0.37);
-        handR.set( 0.18, 0.91, 0.37);
+        handL.set(-0.18, 0.97, 0.37);
+        handR.set( 0.18, 0.97, 0.37);
       }
 
       else if (ex.id === 'wall_angels') {
         showWall = true; wallZ = -0.17;
-        const x = 0.42 - 0.17 * w, y = 1.55 + 0.30 * w;
+        const x = 0.42 - 0.17 * w, y = 1.585 + 0.30 * w;
         const z = err ? -0.11 + 0.2 * w : -0.11;
         handL.set(-x, y, z);
         handR.set( x, y, z);
@@ -1950,7 +1992,7 @@
         const th = u * Math.PI * 2, size = err ? 1.9 : 1;
         pelX = Math.sin(th) * 0.075 * size;
         pelZ = Math.cos(th) * 0.055 * size;
-        pelY = 0.875;
+        pelY = err ? 0.875 : 0.91; // en el círculo exagerado la pierna no alcanza más
         torsoRoll = pelX * (err ? 2.4 : 0.9);
         corePitch = -pelZ * (err ? 2.6 : 1.0);
         handL.set(pelX - 0.19, pelY + 0.11, pelZ);
@@ -1962,19 +2004,19 @@
         showChair = true;
         chairPos.set(0, 0, 0.44); chairYaw = 0; // respaldo en z = 0.24
         footPitch = 0.38 * w;
-        pelY = 0.87 + 0.045 * w;
-        pelPitch = err ? 0.42 : 0.18;
+        pelY = STAND + 0.15 * Math.sin(footPitch); // sube lo mismo que el tobillo
+        pelPitch = err ? 0.42 : 0.10;
         headPitch = err ? -0.2 : -0.1;
         footL.set(-0.12, 0, 0);
         footR.set( 0.12, 0, 0);
-        handL.set(-0.18, 0.915, 0.24);
-        handR.set( 0.18, 0.915, 0.24);
+        handL.set(-0.18, 0.97, 0.24);
+        handR.set( 0.18, 0.97, 0.24);
       }
       else if (ex.id === 'chest_wall_stretch') {
         showWall = true; wallX = 0.66; wallZ = -0.05; wallYaw = Math.PI / 2;
         torsoYaw = (err ? -0.7 : -0.45) * (0.7 + 0.3 * w);
-        handR.set(0.61, err ? 1.60 : 1.40, -0.06);
-        handL.set(-0.2, 0.99, 0.05);
+        handR.set(0.61, err ? 1.635 : 1.435, -0.06);
+        handL.set(-0.2, 1.025, 0.05);
         elbowPoleR.set(0.3, -1, -0.4);
       }
       else if (ex.id === 'belly_breath') {
@@ -2297,9 +2339,13 @@
       });
     }
 
+    // Uno de cada dos cuadros en pantalla de 120 Hz: 60 parejos en vez de 120 a tropiezos
+    const frameDue = (now, last) => now - last > 10;
+
     function tick3D(now) {
       requestAnimationFrame(tick3D);
       if (!threeReady || !pageVisible) { clockLast = now; return; }
+      if (!frameDue(now, clockLast)) return;
 
       const dt = Math.min(0.05, (now - clockLast) / 1000);
       clockLast = now;
@@ -2313,9 +2359,9 @@
       resize3D();
 
       // Smooth camera interpolation
-      camState.yaw += (camState.targetYaw - camState.yaw) * 0.14;
-      camState.pitch += (camState.targetPitch - camState.pitch) * 0.14;
-      camState.dist += (camState.targetDist - camState.dist) * 0.14;
+      camState.yaw += (camState.targetYaw - camState.yaw) * 0.26;
+      camState.pitch += (camState.targetPitch - camState.pitch) * 0.26;
+      camState.dist += (camState.targetDist - camState.dist) * 0.26;
 
       const cx = Math.sin(camState.yaw) * Math.cos(camState.pitch) * camState.dist;
       const cy = camState.targetY + Math.sin(camState.pitch) * camState.dist;
@@ -2447,7 +2493,7 @@
         const rx = getRx(ex);
         const left = Math.max(0, rx.sets - (state.setsDone[setKey(ex)] || 0));
         const work = ex.timed ? rx.reps : rx.reps * ex.cycleSec * (ex.unilateral ? 2 : 1);
-        secs += left * (5 + work + (ex.unilateral ? 4 : 0) + rx.rest);
+        secs += left * (5 + work + (ex.unilateral ? 4 : 0) + rx.rest) + (state.setsDone[setKey(ex)] ? 0 : 7); // la primera se prepara en 12 s
       });
       return Math.ceil(secs / 60);
     }
@@ -2805,7 +2851,7 @@
       $('hfBtnSkip').textContent = { prep: 'Empezar ya', work: firstSide ? 'Cambiar de lado' : 'Terminar serie', switch: 'Ya cambié', rest: 'Saltar descanso', done: '' }[stage];
     }
 
-    function hfEnter(stage) {
+    function hfEnter(stage, atPhone) {
       const ex = list[state.exIdx];
       const rx = getRx(ex);
       const doneSets = state.setsDone[setKey(ex)] || 0;
@@ -2815,7 +2861,7 @@
       hf.mark = stage === 'work' ? 1 : 0;
       hf.word = '';
       if (stage === 'prep') {
-        hf.dur = 5;
+        hf.dur = atPhone || !doneSets ? 12 : 5; // tiempo para alejarte del teléfono y tomar la pesa
         say(`Prepárate. ${ex.name}.`);
       } else if (stage === 'switch') {
         hf.dur = 4;
@@ -2860,7 +2906,7 @@
       syncErrorButtons();
       moveStage(true);
       $('hfOverlay').classList.add('open');
-      hfEnter('prep');
+      hfEnter('prep', true);
       ensureAudio();
       requestWakeLock();
       clearInterval(hf.timer);
@@ -2933,7 +2979,7 @@
           hf.mark = sec;
           const left = hf.dur - sec;
           if (hf.stage === 'prep') {
-            playChime(440, 0.10, 0.12);
+            if (left <= 5) playChime(440, 0.10, 0.12);
             if (left <= 3) say(String(left));
           } else if (hf.stage === 'rest') {
             if (left <= 3) playChime(440, 0.10, 0.12);
@@ -3009,38 +3055,40 @@
       pulse.style.transform = 'scale(0.92)';
       pulse.style.borderColor = 'var(--teal)';
 
-      const side = ex.unilateral ? `${ex.switchStatus ? 'Sentido' : 'Lado'} ${hf.half} de 2 · ` : '';
+      // Al cambiar anuncia el lado que viene
+      $('hfSide').textContent = ex.unilateral && hf.stage !== 'rest'
+        ? `${ex.switchStatus ? 'Sentido' : 'Lado'} ${hf.stage === 'switch' ? 2 : hf.half} de 2` : '';
 
       if (hf.stage === 'prep') {
         st.textContent = 'Prepárate';
         st.style.color = '#4CC9FF';
         num.textContent = left;
         cue.textContent = ex.cues[0];
-        setHFRing(left / 5, '#4CC9FF');
+        setHFRing(left / hf.dur, '#4CC9FF');
       } else if (hf.stage === 'work') {
         if (ex.timed) {
           const total = left + (ex.unilateral && hf.half === 1 ? Math.floor(rx.reps / 2) : 0);
-          st.textContent = side ? side + 'segundos' : 'Mantén el ritmo (segundos)';
+          st.textContent = 'segundos';
           num.textContent = total;
           setHFRing(total / rx.reps, '#FF6B1A');
         } else {
           const rep = Math.min(rx.reps, Math.floor(hf.t / repSec(ex)) + 1);
-          st.textContent = side ? `${side}repetición de ${rx.reps}` : `Repetición de ${rx.reps}`;
+          st.textContent = `repetición de ${rx.reps}`;
           num.textContent = rep;
           setHFRing(rep / rx.reps, '#FF6B1A');
         }
         st.style.color = '#FF9A5C';
         const b = breathAt(ex, hf.t * speedMult);
-        cue.textContent = ex.steps ? ex.steps[b.seg] : ex.cues[0];
+        cue.textContent = ex.steps ? ex.steps[b.seg] : ex.tags[0][1]; // corta, para leerla de lejos
         $('hfBreath').textContent = b.cls === 'hold' ? 'Pausa' : (b.cls === 'inhale' ? 'Inhala' : 'Exhala');
         $('hfBreath').className = 'breath-phase-' + b.cls;
         paintPulse(b);
         pulse.style.borderColor = b.cls === 'exhale' ? 'var(--accent)' : (b.cls === 'hold' ? '#FFC400' : 'var(--teal)');
       } else if (hf.stage === 'switch') {
-        st.textContent = ex.switchStatus || '¡Cambia de lado!';
+        st.textContent = ex.switchStatus || '¡Cambia!';
         st.style.color = '#FFC400';
         num.textContent = left;
-        cue.textContent = ex.switchCue || 'Cambia de mano con calma y hombros nivelados';
+        cue.textContent = ex.switchCue || 'Cambia de mano con calma';
         setHFRing(left / 4, '#FFC400');
       } else {
         st.textContent = 'Descansa';
@@ -3106,7 +3154,7 @@
       hush();
       hf.paused = false;
       if (hf.stage === 'rest') hfPause(false);
-      else hfEnter('prep');
+      else hfEnter('prep', true);
     }
 
     function skipStage() {
