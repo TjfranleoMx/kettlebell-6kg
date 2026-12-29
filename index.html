@@ -430,6 +430,20 @@
     .hf-controls .btn-soft { background: var(--bg-soft); color: #F8F5FF; }
     .hf-controls .icon-btn { width: 58px; height: 58px; color: #F8F5FF; }
 
+    .hf-help { display: flex; gap: 10px; margin-top: 8px; flex-shrink: 0; }
+    .hf-help .btn-soft { flex: 1; min-height: 48px; font-size: 1rem; color: #F8F5FF; }
+    .hf-help .hurt { border-color: #FF3B5C; color: #FFD3DA; }
+    .hf-overlay[data-stage="done"] .hf-help { display: none; }
+    .pain-box { display: none; position: absolute; inset: 0; z-index: 5; overflow-y: auto; padding: var(--safe-top) var(--safe-side) var(--safe-bottom); background: #0F0E17; }
+    .pain-box.open { display: flex; }
+    .pain-box > div { width: 100%; margin: auto 0; }
+    .pain-box h2 { font-size: 2rem; margin: 0 0 18px; outline: none; }
+    .pain-box p { font-size: 1.3rem; line-height: 1.4; text-align: left; margin: 0 0 22px; }
+    .pain-box .btn-main, .pain-box .btn-soft { width: 100%; min-height: 64px; margin-bottom: 12px; font-size: 1.2rem; text-decoration: none; }
+    .pain-box .btn-soft { background: var(--bg-soft); color: #F8F5FF; }
+    .pain-box .plain { background: none; }
+    .pain-box .alarm { background: #FF3B5C; color: #1F0008; }
+
     #finishBox { display: none; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
     .hf-overlay[data-stage="done"] #finishBox { display: flex; }
     .hf-overlay[data-stage="done"] .hf-workout, .hf-overlay[data-stage="done"] .hf-top, .hf-overlay[data-stage="done"] #hfBtnExit, .hf-overlay[data-stage="done"] #hfBtnSkip { display: none; }
@@ -593,15 +607,17 @@
       <button class="icon-btn" data-home aria-label="Volver al inicio"><svg class="ico"><use href="#i-back"/></svg></button>
       <h2>Mi plan</h2>
     </div>
-    <p class="section-p">Elige tu etapa. Las series, repeticiones y descansos de todos los ejercicios se ajustan solos y se guardan en tu Motorola.</p>
+    <p class="section-p">Elige tu etapa. Las series, repeticiones y descansos de todos los ejercicios se ajustan solos y se guardan en tu Motorola. Sube solo si terminaste dos semanas sin dolor; si dudas, repite la etapa.</p>
     <div class="phase-grid" id="phaseGrid">
       <button class="phase-btn active" data-phase="0"><strong>Semanas 1–2 · Base</strong><span>Aprender postura y activar sin fatigar rodillas</span></button>
-      <button class="phase-btn" data-phase="1"><strong>Semanas 3–4 · Firmeza</strong><span>Más repeticiones y descansos más cortos</span></button>
-      <button class="phase-btn" data-phase="2"><strong>Semanas 5–6 · Control</strong><span>3 series completas antes de subir a 10 kg</span></button>
+      <button class="phase-btn" data-phase="1"><strong>Semanas 3–4 · Firmeza</strong><span>Más repeticiones, las mismas series</span></button>
+      <button class="phase-btn" data-phase="2"><strong>Semanas 5–6 · Tercera serie</strong><span>Una serie más, con menos repeticiones</span></button>
+      <button class="phase-btn" data-phase="3"><strong>Semanas 7–8 · Fuerza</strong><span>3 series con más repeticiones y descansos más cortos</span></button>
+      <button class="phase-btn" data-phase="4"><strong>Semanas 9–10 · Control</strong><span>Lo último antes de pensar en 10 kg</span></button>
     </div>
     <div class="divider-block">
-      <h3>Calendario semanal (3–4 días)</h3>
-      <p class="section-p" style="margin-bottom:8px;">Tu día se marca solo al terminar la rutina de la tarde. También puedes tocarlo.</p>
+      <h3>Calendario semanal (3 días)</h3>
+      <p class="section-p" style="margin-bottom:8px;">Deja un día de descanso entre cada día de fuerza. Se marca solo al terminar la rutina de la tarde. También puedes tocarlo.</p>
       <div class="week-row" id="weekRow"></div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
         <span id="todayProgressTxt" style="font-weight:700;font-size:0.92rem;">Progreso de hoy: 0%</span>
@@ -609,13 +625,23 @@
       </div>
     </div>
     <div class="divider-block">
+      <h3>Respaldo de tu progreso</h3>
+      <p class="section-p" style="margin-bottom:10px;">Tu progreso vive solo en este celular: se borra si limpias los datos de Chrome. Guarda una copia de vez en cuando. Recuperarla suma los días guardados, no borra los que ya tienes.</p>
+      <div style="display:flex;gap:10px;">
+        <button class="btn-soft" id="btnBackup" style="flex:1;">Guardar copia</button>
+        <button class="btn-soft" id="btnRestore" style="flex:1;">Recuperar copia</button>
+      </div>
+      <input type="file" id="restoreFile" accept=".json,application/json" hidden />
+      <p class="section-p" id="backupMsg" role="status" style="margin:10px 0 0;"></p>
+    </div>
+    <div class="divider-block">
       <h3>¿Listo para la pesa de 10 kg?</h3>
       <p class="section-p" style="margin-bottom:8px;">Cuando marques las 4 casillas, avísame para actualizar tu app con la rutina combinada de 6 kg + 10 kg:</p>
       <div id="readyChecklist">
-        <label class="check-item"><input type="checkbox" data-chk="0" /> Completo las 3 series de Semanas 5–6 manteniendo la espalda recta.</label>
+        <label class="check-item"><input type="checkbox" data-chk="0" /> Completo las 3 series de Semanas 9–10 manteniendo la espalda recta.</label>
         <label class="check-item"><input type="checkbox" data-chk="1" /> Al terminar Peso Muerto y Remo siento que podría hacer 3 repeticiones más.</label>
         <label class="check-item"><input type="checkbox" data-chk="2" /> Mis rodillas y espalda baja amanecen bien al día siguiente (sin punzadas).</label>
-        <label class="check-item"><input type="checkbox" data-chk="3" /> Llevo al menos 4 a 6 semanas constantes entrenando 3 veces por semana.</label>
+        <label class="check-item"><input type="checkbox" data-chk="3" /> Llevo al menos 8 a 10 semanas constantes entrenando 3 veces por semana.</label>
       </div>
     </div>
   </section>
@@ -626,12 +652,22 @@
       <button class="icon-btn" data-home aria-label="Volver al inicio"><svg class="ico"><use href="#i-back"/></svg></button>
       <h2>Guía segura</h2>
     </div>
-    <p class="section-p">Esta rutina es 100% de pie: sin hincarte, sin tirarte al piso y sin saltos. Sigue estas tres reglas antes de empezar.</p>
+    <p class="section-p">Esta rutina es 100% de pie: sin hincarte, sin tirarte al piso y sin saltos. Lee esto antes de empezar.</p>
+
+    <div class="divider-block">
+      <h3><svg class="ico"><use href="#i-warn"/></svg>Antes de tu primera sesión</h3>
+      <p class="section-p" style="margin-bottom:0;">
+        Consulta a tu médico si tienes presión alta, diabetes, algún problema del corazón, dolor de rodilla o espalda, o si llevas mucho tiempo sin moverte. Esta guía no sustituye su opinión.
+      </p>
+    </div>
 
     <div class="divider-block">
       <h3><svg class="ico"><use href="#i-chair"/></svg>El truco de la silla (regla #1)</h3>
       <p class="section-p" style="margin-bottom:0;">
         Nunca dejes la pesa de 6 kg en el suelo entre series. <strong>Descánsala siempre sobre el asiento de una silla firme</strong>. Así la tomas a la altura de tu cadera sin doblar rodillas ni forzar la espalda baja.
+      </p>
+      <p class="section-p" style="margin:10px 0 0;">
+        <strong>Que no se mueva:</strong> usa una silla sin ruedas que soporte bien tu peso y trábala contra la pared. Para apoyarte en el respaldo, pega el asiento a la pared; para la sentadilla, pega el respaldo. El respaldo es para equilibrarte, no para colgar tu peso.
       </p>
     </div>
 
@@ -678,7 +714,8 @@
       <div class="traffic-row">
         <div class="traffic-pill"><i></i><div><strong>Verde (normal):</strong> Calor en el músculo, ligero cansancio o latido más rápido. Puedes seguir tranquilo.</div></div>
         <div class="traffic-pill warn"><i></i><div><strong>Amarillo (ajusta):</strong> Tensión en espalda baja o fatiga fuerte. Acorta el recorrido, baja velocidad o descansa 20 s extra.</div></div>
-        <div class="traffic-pill stop"><i></i><div><strong>Rojo (detente):</strong> Punzada aguda en rodilla, columna, mareo o falta de aire. Deja la pesa en la silla y para ese ejercicio.</div></div>
+        <div class="traffic-pill stop"><i></i><div><strong>Rojo (detente):</strong> Punzada aguda en rodilla, espalda u hombro. Deja la pesa en la silla y salta ese ejercicio.</div></div>
+        <div class="traffic-pill stop"><i></i><div><strong>Emergencia (para toda la sesión):</strong> Dolor o presión en el pecho, mareo, desmayo o falta de aire fuera de lo normal. Siéntate. Si es fuerte, no se quita en unos minutos o se pasa al brazo, cuello o mandíbula, llama al 911.</div></div>
       </div>
     </div>
   </section>
@@ -726,6 +763,28 @@
       <button class="icon-btn" id="hfBtnExit" aria-label="Salir"><svg class="ico"><use href="#i-close"/></svg></button>
       <button class="btn-soft" id="hfBtnAction">Pausar</button>
       <button class="btn-main" id="hfBtnSkip">Empezar ya</button>
+    </div>
+    <div class="hf-help">
+      <button class="btn-soft hurt" id="hfBtnPain">Me duele</button>
+      <button class="btn-soft" id="hfBtnSkipEx">Saltar ejercicio</button>
+    </div>
+    <div class="pain-box" id="painBox" role="alertdialog" aria-labelledby="painTitle">
+      <div id="painAsk">
+        <h2 id="painTitle" tabindex="-1">¿Qué te duele?</h2>
+        <button class="btn-main alarm" data-pain="alarm">Pecho, mareo o falta de aire</button>
+        <button class="btn-soft" data-pain="knee">Rodilla</button>
+        <button class="btn-soft" data-pain="back">Espalda baja</button>
+        <button class="btn-soft" data-pain="arm">Hombro o brazo</button>
+        <button class="btn-soft plain" id="painBack">Nada, seguir</button>
+      </div>
+      <div id="painAnswer" style="display:none;">
+        <h2 id="painZone"></h2>
+        <p id="painText" aria-live="assertive"></p>
+        <a class="btn-main alarm" id="painCall" href="tel:911" style="display:none;">Llamar al 911</a>
+        <button class="btn-main" id="painSkip">Saltar este ejercicio</button>
+        <button class="btn-soft" id="painSoft">Seguir más suave</button>
+        <button class="btn-soft" id="painEnd">Terminar por hoy</button>
+      </div>
     </div>
   </div>
 
@@ -873,7 +932,7 @@
           'Aprieta las palmas hacia adentro mientras empujas al frente al exhalar.',
           'Mantén el abdomen duro para que la espalda no se arquee hacia atrás.'
         ],
-        avoid: 'Echar los hombros hacia atrás o dejar caer la pesa por debajo del pecho.',
+        avoid: 'Echar el torso hacia atrás o dejar caer la pesa por debajo del pecho.',
         errZone: 'lowBack'
       },
       {
@@ -926,7 +985,7 @@
           { sets: 3, reps: 12, rest: 45 }
         ],
         cues: [
-          'Sujeta la pesa pegada al pecho y coloca una silla firme justo detrás de ti.',
+          'Silla sin ruedas detrás de ti, con el respaldo contra la pared. Pesa pegada al pecho.',
           'Lleva los glúteos atrás y baja lento solo hasta rozar el asiento (sin dejarte caer).',
           'Empuja el piso con toda la planta del pie y sube exhalando.'
         ],
@@ -982,7 +1041,7 @@
           { sets: 3, reps: 14, rest: 35 }
         ],
         cues: [
-          'Apoya una mano firme en el respaldo de la silla e inclina el torso con espalda plana.',
+          'Asiento contra la pared. Apoya una mano en el respaldo e inclina el torso con espalda plana.',
           'Jala la pesa hacia tu cadera pegando el codo al costado al exhalar.',
           'Baja controlado en 2 segundos y cambia de brazo al terminar.'
         ],
@@ -1062,7 +1121,7 @@
           { sets: 1, reps: 50, rest: 10 }
         ],
         cues: [
-          'Apoya ambas manos en el respaldo de tu silla y da dos pasos atrás.',
+          'Asiento contra la pared. Apoya ambas manos en el respaldo y da dos pasos atrás.',
           'Empuja suave la cadera hacia atrás dejando la espalda larga y relajada.',
           'Respira profundo sintiendo cómo descansa tu zona lumbar.'
         ],
@@ -1104,7 +1163,7 @@
         prop: 'chair_front', defaultCam: 'side', timed: false, unilateral: false, cycleSec: 3.2, breathMode: 'push',
         muscles: { primary: ['glutes'], core: ['core'] },
         phases: [{ sets: 1, reps: 12, rest: 20 }, { sets: 2, reps: 12, rest: 20 }, { sets: 2, reps: 15, rest: 20 }],
-        cues: ['Apoya las manos en el respaldo de una silla firme.',
+        cues: ['Asiento contra la pared. Apoya las manos en el respaldo sin cargarte en él.',
           'Sube los talones despacio hasta quedar sobre las puntas.',
           'Baja controlado sin dejarte caer.'],
         avoid: 'Colgarte de la silla o rebotar al bajar.', errZone: 'lowBack'
@@ -1135,6 +1194,11 @@
       }
     ];
     const ALL = EXERCISES.concat(EXTRA);
+    // Arriba van base, firmeza y control. En medio, dos etapas: primero más repeticiones y luego más series
+    ALL.forEach((ex) => {
+      const [a, b, c] = ex.phases;
+      ex.phases = [a, { ...a, reps: b.reps }, b.sets > a.sets ? { ...a, sets: b.sets } : b, b, c];
+    });
 
     const ids = (from, to) => EXERCISES.slice(from, to).map((e) => e.id);
     const ROUTINES = {
@@ -1149,7 +1213,10 @@
        ============================================================ */
     const STORAGE_KEY = 'kb6kg_android_v1';
     const DAYS_LABELS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
-    const TRAIN_DAY_IDX = [0, 2, 4, 5];
+    const TRAIN_DAY_IDX = [0, 2, 4];
+
+    // Hasta la v1.5 había 3 etapas: cada quien conserva las repeticiones que ya hacía
+    const toFivePhases = (saved) => (saved.plan ? saved : { ...saved, phase: [0, 3, 4][saved.phase] || 0, plan: 5 });
 
     function loadState() {
       const defaults = {
@@ -1158,17 +1225,19 @@
         phase: 0,
         exIdx: 0,
         setsDone: {},
+        skipped: {},
         daysDone: [false, false, false, false, false, false, false],
         readyChecks: [false, false, false, false],
         musclesOn: true,
         guidesOn: true,
         voice: true,
         history: [],
-        routine: 'tarde'
+        routine: 'tarde',
+        plan: 5
       };
       // Mezcla con los valores base: datos guardados por versiones anteriores siguen sirviendo
       try {
-        return { ...defaults, ...JSON.parse(localStorage.getItem(STORAGE_KEY)) };
+        return { ...defaults, ...toFivePhases(JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}) };
       } catch (e) {
         return defaults;
       }
@@ -1186,12 +1255,32 @@
       monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
       const day = key(now), week = key(monday);
       if (state.day === day && state.week === week) return false;
-      if (state.day && state.day !== day) state.setsDone = {};
+      if (state.day && state.day !== day) state.setsDone = {}, state.skipped = {};
       if (state.week && state.week !== week) state.daysDone = [false, false, false, false, false, false, false];
       state.day = day;
       state.week = week;
       saveState();
       return true;
+    }
+
+    // Suma un respaldo a lo que ya hay. Solo entran datos con la forma esperada
+    function restoreBackup(text) {
+      const raw = JSON.parse(text);
+      const isMap = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
+      if (!isMap(raw) || !isMap(raw.setsDone) || !Array.isArray(raw.history) || !Array.isArray(raw.daysDone)) throw new Error('No es un respaldo');
+      const b = toFivePhases(raw);
+      rollDates();
+      const days = b.history.filter((d) => typeof d === 'string' && /^\d{4}-\d{1,2}-\d{1,2}$/.test(d));
+      state.history = [...new Set([...state.history, ...days])];
+      if ([0, 1, 2, 3, 4].includes(b.phase)) state.phase = b.phase;
+      if (b.day === state.day) ALL.flatMap((e) => [e.id, `manana:${e.id}`, `noche:${e.id}`]).forEach((k) => {
+        const n = b.setsDone[k];
+        if (Number.isInteger(n) && n > 0 && n < 10) state.setsDone[k] = Math.max(n, state.setsDone[k] || 0);
+      });
+      if (b.week === state.week) state.daysDone = state.daysDone.map((d, i) => d || b.daysDone[i] === true);
+      if (Array.isArray(b.readyChecks)) state.readyChecks = state.readyChecks.map((d, i) => d || b.readyChecks[i] === true);
+      saveState();
+      return days.length;
     }
 
     /* ============================================================
@@ -1905,6 +1994,19 @@
       };
     }
 
+    // Segundo lado: la misma postura en espejo (también invierte el sentido de los giros)
+    const secondSide = () => hf.active && list[state.exIdx].unilateral && (hf.stage === 'switch' || (hf.stage === 'work' && hf.half === 2));
+    function poseAt(ex, u, err, mirror) {
+      const t = poseTargets(ex, u, err);
+      if (!mirror) return t;
+      [['footL', 'footR'], ['handL', 'handR'], ['elbowPoleL', 'elbowPoleR'], ['kneePoleL', 'kneePoleR']].forEach(([l, r]) => { [t[l], t[r]] = [t[r], t[l]]; });
+      [t.footL, t.footR, t.handL, t.handR, t.elbowPoleL, t.elbowPoleR, t.kneePoleL, t.kneePoleR, t.kbPos, t.chairPos].forEach((v) => { v.x = -v.x; });
+      ['pelX', 'torsoYaw', 'torsoRoll', 'chairYaw', 'wallX', 'wallYaw'].forEach((k) => { t[k] = -t[k]; });
+      t.kbRot.y = -t.kbRot.y;
+      t.grip = t.grip.map((g) => (g === 'L' ? 'R' : 'L'));
+      return t;
+    }
+
     const sameZone = { lowBack: [2.4, 4.6, 1, 0.4], glutes: [0.6, 2.8, 1, 0.25], core: [2.4, 4.6, -1, 0.35], chest: [4.5, 6.3, -1, 0.25] };
     // Cuánto pertenece un punto del torso a una zona (sn > 0 es la espalda)
     function zoneWeight(zone, s, sn) {
@@ -1917,7 +2019,8 @@
       const u = (phaseSec % ex.cycleSec) / ex.cycleSec;
       const w = repWave(u);
       const err = showErrorMode;
-      const t = poseTargets(ex, u, err);
+      const mirror = secondSide();
+      const t = poseAt(ex, u, err, mirror);
       const { handL, handR, kbPos, grip } = t;
 
       athlete.pelvisGroup.position.set(t.pelX, t.pelY, t.pelZ);
@@ -2004,12 +2107,12 @@
         // Mano: puño (orientado con el asa) o palma abierta
         const hg = hands[i];
         const gripping = grip.includes(k < 0 ? 'L' : 'R');
-        const flatHand = !gripping && (['wall_pushup', 'cool_chest_open', 'wall_angels', 'belly_breath'].includes(ex.id) || (ex.id === 'chest_wall_stretch' && k > 0));
+        const flatHand = !gripping && (['wall_pushup', 'cool_chest_open', 'wall_angels', 'belly_breath'].includes(ex.id) || (ex.id === 'chest_wall_stretch' && k > 0 !== mirror));
         hg.userData.fist.visible = !flatHand;
         hg.userData.open.visible = flatHand;
         hg.position.copy(hand);
         if (flatHand && (ex.id === 'wall_pushup' || ex.id === 'wall_angels')) hg.quaternion.setFromAxisAngle(V(1, 0, 0), Math.PI);
-        else if (flatHand && ex.id === 'chest_wall_stretch') hg.quaternion.setFromAxisAngle(V(0, 1, 0), Math.PI / 2).multiply(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), Math.PI));
+        else if (flatHand && ex.id === 'chest_wall_stretch') hg.quaternion.setFromAxisAngle(V(0, 1, 0), k * Math.PI / 2).multiply(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), Math.PI));
         else if (flatHand && ex.id === 'belly_breath') hg.quaternion.setFromAxisAngle(V(0, 0, 1), -k * Math.PI / 2);
         else {
           hg.quaternion.setFromUnitVectors(V(0, 1, 0), el.clone().sub(hand).normalize());
@@ -2063,12 +2166,12 @@
       }
 
       // Recorrido de la pesa: de dónde a dónde va (o el círculo completo en la cintura)
-      const pathKey = `${ex.id}|${err}`;
+      const pathKey = `${ex.id}|${err}|${mirror}`;
       if (props.pathKey !== pathKey) {
         props.pathKey = pathKey;
         const circle = ex.id === 'kb_around_waist';
         let path = [];
-        if (t.showKB) path = props.dots.map((d, i) => poseTargets(ex, circle ? i / props.dots.length : (i / (props.dots.length - 1)) * 0.44, err).kbPos);
+        if (t.showKB) path = props.dots.map((d, i) => poseAt(ex, circle ? i / props.dots.length : (i / (props.dots.length - 1)) * 0.44, err, mirror).kbPos);
         const moves = path.length > 0 && (circle || path[0].distanceTo(path[path.length - 1]) > 0.08);
         props.dots.forEach((d, i) => {
           d.visible = moves;
@@ -2087,12 +2190,12 @@
         chest: at(chest, 0.1, 0.14),
         core: at(core, 0.08, 0.12),
         head: at(neckG, 0.2),
-        shoulders: shR.clone().add(V(0, 0.03, 0)),
-        elbow: elbowR.clone(),
-        hands: handR.clone(),
-        handL: handL.clone(),
-        knee: kneeR.clone().add(V(0.04, 0, 0.03)),
-        feet: t.footR.clone().add(V(0.02, 0.05, 0)),
+        shoulders: (mirror ? shL : shR).clone().add(V(0, 0.03, 0)),
+        elbow: (mirror ? elbowL : elbowR).clone(),
+        hands: (mirror ? handL : handR).clone(),
+        handL: (mirror ? handR : handL).clone(),
+        knee: (mirror ? kneeL : kneeR).clone().add(V(mirror ? -0.04 : 0.04, 0, 0.03)),
+        feet: (mirror ? t.footL : t.footR).clone().add(V(mirror ? -0.02 : 0.02, 0.05, 0)),
         bell: kbPos.clone().add(V(0, -0.165, 0))
       };
 
@@ -2308,27 +2411,30 @@
     function setRoutine(r) {
       state.routine = r;
       list = listOf(r);
-      state.exIdx = Math.max(0, list.findIndex((ex) => !isDone(ex)));
+      state.exIdx = Math.max(0, firstPending());
       saveState();
       applyExerciseVisuals();
       renderPlanTab();
     }
     const isDone = (ex) => (state.setsDone[setKey(ex)] || 0) >= getRx(ex).sets;
-    const firstPending = () => list.findIndex((ex) => !isDone(ex));
+    const isPending = (ex) => !isDone(ex) && !state.skipped[setKey(ex)];
+    const firstPending = () => list.findIndex(isPending);
     function nextPending(from) {
       for (let k = 1; k <= list.length; k++) {
         const i = (from + k) % list.length;
-        if (!isDone(list[i])) return i;
+        if (isPending(list[i])) return i;
       }
       return -1;
     }
     const weekIdx = (d = new Date()) => (d.getDay() + 6) % 7;
 
-    // Cuando las 12 quedan hechas, el día se marca solo y se guarda en el historial
+    // Con ejercicios saltados, el día cuenta si hiciste al menos la mitad
+    const dayCounts = () => list.filter(isDone).length * 2 >= list.length;
+    // Cuando ya no quedan pendientes, el día se marca solo y se guarda en el historial
     function completeSession() {
       if (firstPending() !== -1) return false;
       rollDates();
-      if (state.routine !== 'tarde') return true;
+      if (state.routine !== 'tarde' || !dayCounts()) return true;
       state.daysDone[weekIdx()] = true;
       if (!state.history.includes(state.day)) state.history.push(state.day);
       saveState();
@@ -2337,7 +2443,7 @@
 
     function minutesLeft() {
       let secs = 0;
-      list.forEach((ex) => {
+      list.filter(isPending).forEach((ex) => {
         const rx = getRx(ex);
         const left = Math.max(0, rx.sets - (state.setsDone[setKey(ex)] || 0));
         const work = ex.timed ? rx.reps : rx.reps * ex.cycleSec * (ex.unilateral ? 2 : 1);
@@ -2346,14 +2452,14 @@
       return Math.ceil(secs / 60);
     }
 
-    const PHASE_NAMES = ['Semanas 1–2', 'Semanas 3–4', 'Semanas 5–6'];
+    const PHASE_NAMES = ['Semanas 1–2', 'Semanas 3–4', 'Semanas 5–6', 'Semanas 7–8', 'Semanas 9–10'];
     const TITLES = { manana: 'Despierta el cuerpo', tarde: 'Fuerza con la pesa', noche: 'Estira y relaja' };
 
     function minutesOf(r) {
       const previous = [state.routine, list];
       state.routine = r;
       list = listOf(r);
-      const out = { left: minutesLeft(), done: list.every(isDone) };
+      const out = { left: minutesLeft(), done: !list.some(isPending) };
       [state.routine, list] = previous;
       return out;
     }
@@ -2386,7 +2492,7 @@
 
       $('homeBlocks').innerHTML = ROUTINES[state.routine].blocks.map(([label, ids]) => {
         const items = list.filter((ex) => ids.includes(ex.id));
-        const left = items.filter((ex) => !isDone(ex));
+        const left = items.filter(isPending);
         const current = pending !== -1 && ids.includes(list[pending].id);
         const sub = !left.length ? `${items.length} ejercicios, listo` : (current ? `Sigue: ${left[0].name}` : `${items.length} ejercicios`);
         const dot = !left.length ? 'done' : (current ? 'now' : '');
@@ -2397,33 +2503,33 @@
 
       const days = state.daysDone.filter(Boolean).length;
       $('homeWeek').textContent = `Esta semana: ${days} ${days === 1 ? 'día' : 'días'} de fuerza`;
-      $('btnReset').style.display = list.some((ex) => state.setsDone[setKey(ex)]) ? '' : 'none';
+      $('btnReset').style.display = list.some((ex) => state.setsDone[setKey(ex)] || state.skipped[setKey(ex)]) ? '' : 'none';
       $('btnStart').textContent = pending === -1 ? 'Repasar ejercicios' : (list.some((ex) => state.setsDone[setKey(ex)]) ? 'Continuar' : 'Empezar');
     }
 
     function resetToday(everything) {
       rollDates();
-      if (everything) state.setsDone = {};
-      else list.forEach((ex) => delete state.setsDone[setKey(ex)]);
+      if (everything) state.setsDone = {}, state.skipped = {};
+      else list.forEach((ex) => { delete state.setsDone[setKey(ex)]; delete state.skipped[setKey(ex)]; });
       saveState();
       goToExercise(0);
       renderPlanTab();
     }
 
     // Dos toques para no borrar por accidente
-    let resetArmed = 0;
-    function askReset() {
-      const btn = $('btnReset');
-      if (!resetArmed) {
-        btn.textContent = 'Toca otra vez para borrar lo de hoy';
-        resetArmed = setTimeout(() => { resetArmed = 0; btn.textContent = 'Empezar de nuevo'; }, 4000);
-        return;
-      }
-      clearTimeout(resetArmed);
-      resetArmed = 0;
-      btn.textContent = 'Empezar de nuevo';
-      vibrate(40);
-      resetToday();
+    function twoTaps(btn, label, warning, action) {
+      let armed = 0;
+      const calm = () => { clearTimeout(armed); armed = 0; btn.textContent = label; };
+      btn.addEventListener('click', () => {
+        if (!armed) {
+          btn.textContent = warning;
+          armed = setTimeout(calm, 4000);
+          return;
+        }
+        calm();
+        vibrate(40);
+        action();
+      });
     }
 
     function startAt(idx) {
@@ -2497,6 +2603,7 @@
         b.textContent = i <= doneCount ? '✓' : i;
         b.addEventListener('click', () => {
           rollDates();
+          delete state.skipped[setKey(ex)];
           state.setsDone[setKey(ex)] = (doneCount === i) ? i - 1 : i;
           saveState();
           vibrate(25);
@@ -2541,7 +2648,7 @@
           html += `<div class="drawer-group-lbl">${bGroup}</div>`;
           lastBlock = bGroup;
         }
-        const mark = isDone(ex) ? icon('check') : `${state.setsDone[setKey(ex)] || 0}/${getRx(ex).sets}`;
+        const mark = isDone(ex) ? icon('check') : state.skipped[setKey(ex)] ? 'Saltado' : `${state.setsDone[setKey(ex)] || 0}/${getRx(ex).sets}`;
         html += `<button class="drawer-item ${idx === state.exIdx ? 'active' : ''}" data-idx="${idx}">
           <div>${idx + 1}. ${ex.name}<small>${ex.target}</small></div>
           <span class="mark">${mark}</span>
@@ -2655,10 +2762,10 @@
     const PREP = {
       none: 'Sin pesa: solo tu cuerpo',
       kb: 'Ten la pesa de 6 kg',
-      kb_chair: 'Ten la pesa y una silla firme',
-      kb_chair_ref: 'Ten la pesa y una silla firme',
-      kb_chair_front: 'Ten la pesa y una silla firme',
-      chair_front: 'Silla firme, sin pesa',
+      kb_chair: 'Ten la pesa y una silla sin ruedas, con el respaldo contra la pared',
+      kb_chair_ref: 'Ten la pesa y una silla firme para dejarla',
+      kb_chair_front: 'Ten la pesa y una silla sin ruedas, con el asiento contra la pared',
+      chair_front: 'Silla sin ruedas, con el asiento contra la pared. Sin pesa',
       wall: 'Una pared libre, sin pesa'
     };
     // Lo que se ve en 3D: en el descanso, el ejercicio que viene
@@ -2666,7 +2773,7 @@
 
     // Descanso: qué sigue, qué preparar y cómo se hace (pantalla y voz)
     function showNext(ex, rx, doneSets) {
-      const same = doneSets < rx.sets;
+      const same = isPending(ex);
       hf.next = same ? state.exIdx : nextPending(state.exIdx);
       const next = list[hf.next];
       // Cambiar de ejercicio pide tiempo para verlo y acomodarse
@@ -2712,6 +2819,7 @@
         say(`Prepárate. ${ex.name}.`);
       } else if (stage === 'switch') {
         hf.dur = 4;
+        camState.targetYaw = -CAM_PRESETS[ex.defaultCam].yaw; // la cámara también pasa al otro lado
         say(ex.switchCue || 'Cambia de lado.');
       } else if (stage === 'rest') {
         showNext(ex, rx, doneSets);
@@ -2724,7 +2832,7 @@
       }
       $('hfExName').textContent = ex.name;
       $('hfSeries').textContent = stage === 'rest'
-        ? `Serie ${doneSets} de ${rx.sets} lista`
+        ? state.skipped[setKey(ex)] ? 'Saltado por hoy' : `Serie ${doneSets} de ${rx.sets} lista`
         : `Serie ${Math.min(rx.sets, doneSets + 1)} de ${rx.sets}`;
       renderHF();
       if (stage === 'work') speakBreath(ex);
@@ -2745,6 +2853,7 @@
     function openHandsFree() {
       openLayer();
       setSheet(false);
+      delete state.skipped[setKey(list[state.exIdx])]; // si lo empiezas, ya no está saltado
       hf.active = true;
       hf.paused = false;
       showErrorMode = false;
@@ -2758,7 +2867,7 @@
       hf.last = Date.now();
       hf.timer = setInterval(() => {
         const now = Date.now();
-        hfTick((now - hf.last) / 1000);
+        hfTick(Math.min(1, (now - hf.last) / 1000)); // si el teléfono congeló la app, ese rato no cuenta
         hf.last = now;
       }, 100);
     }
@@ -2767,6 +2876,8 @@
       hf.active = false;
       clearInterval(hf.timer);
       hush();
+      closePain();
+      setCameraPreset(list[state.exIdx].defaultCam);
       setStage('prep');
       $('hfOverlay').classList.remove('open');
       moveStage(false);
@@ -2778,7 +2889,9 @@
       const week = state.daysDone.filter(Boolean).length;
       const strength = state.routine === 'tarde';
       $('finishTitle').textContent = ROUTINES[state.routine].done;
-      $('finishStats').textContent = strength
+      $('finishStats').textContent = strength && !dayCounts()
+        ? 'Hoy saltaste más de la mitad, así que no marqué el día.'
+        : strength
         ? `Esta semana llevas ${week} ${week === 1 ? 'día' : 'días'}. En total, ${state.history.length}.`
         : (state.routine === 'manana' ? 'Buen comienzo del día.' : 'Que descanses.');
       $('finishWeek').innerHTML = strength ? DAYS_LABELS.map((d, i) => `<span class="${state.daysDone[i] ? 'd' : ''}">${d[0]}</span>`).join('') : '';
@@ -2852,7 +2965,7 @@
       } else if (hf.stage === 'rest') { // otra serie o el siguiente ejercicio pendiente
         playSuccessChord();
         vibrate([60, 50, 120]);
-        if (isDone(ex)) goToExercise(nextPending(state.exIdx));
+        if (!isPending(ex)) goToExercise(nextPending(state.exIdx));
         hfEnter('prep');
       }
     }
@@ -2896,6 +3009,8 @@
       pulse.style.transform = 'scale(0.92)';
       pulse.style.borderColor = 'var(--teal)';
 
+      const side = ex.unilateral ? `${ex.switchStatus ? 'Sentido' : 'Lado'} ${hf.half} de 2 · ` : '';
+
       if (hf.stage === 'prep') {
         st.textContent = 'Prepárate';
         st.style.color = '#4CC9FF';
@@ -2905,12 +3020,12 @@
       } else if (hf.stage === 'work') {
         if (ex.timed) {
           const total = left + (ex.unilateral && hf.half === 1 ? Math.floor(rx.reps / 2) : 0);
-          st.textContent = 'Mantén el ritmo (segundos)';
+          st.textContent = side ? side + 'segundos' : 'Mantén el ritmo (segundos)';
           num.textContent = total;
           setHFRing(total / rx.reps, '#FF6B1A');
         } else {
           const rep = Math.min(rx.reps, Math.floor(hf.t / repSec(ex)) + 1);
-          st.textContent = `Repetición de ${rx.reps}`;
+          st.textContent = side ? `${side}repetición de ${rx.reps}` : `Repetición de ${rx.reps}`;
           num.textContent = rep;
           setHFRing(rep / rx.reps, '#FF6B1A');
         }
@@ -2933,6 +3048,65 @@
         num.textContent = left;
         $('hfBar').style.width = `${(1 - hf.t / hf.dur) * 100}%`;
       }
+    }
+
+    function hfPause(on) {
+      hf.paused = on;
+      $('hfBtnAction').textContent = on ? 'Reanudar' : 'Pausar';
+      if (on) {
+        hush();
+        $('hfStatus').textContent = 'En pausa';
+      } else renderHF();
+    }
+
+    // Deja el ejercicio para otro día sin contarlo. En el descanso, el que se salta es el que viene
+    function skipExercise() {
+      if (!hf.active) return;
+      closePain();
+      state.skipped[setKey(shownExercise())] = true;
+      saveState();
+      hf.paused = false;
+      applyExerciseVisuals();
+      const finished = completeSession();
+      renderPlanTab();
+      if (finished) finishRoutine();
+      else hfEnter('rest');
+    }
+
+    /* Me duele: se detiene, pregunta dónde y ofrece algo más suave, saltar o terminar */
+    const SHARP = ' Si es una punzada o sigue doliendo, salta este ejercicio.';
+    const PAIN = {
+      knee: ['Rodilla', 'Haz la mitad del recorrido y más lento. En la sentadilla, pon un cojín firme en la silla para bajar menos; en la marcha, levanta menos el pie.' + SHARP],
+      back: ['Espalda baja', 'Deja la pesa en la silla. Haz el movimiento sin peso, inclinándote menos y con el abdomen firme.' + SHARP],
+      arm: ['Hombro o brazo', 'Deja la pesa en la silla. Mueve los brazos menos y más abajo, con los hombros sueltos.' + SHARP],
+      alarm: ['Para la sesión', 'Deja la pesa y siéntate. Llama al 911 si el dolor o la presión en el pecho es fuerte o no se quita en unos minutos, si te cuesta respirar, te desmayas, o se pasa al brazo, cuello o mandíbula. Aunque se te quite, consulta a tu médico antes de volver a entrenar.']
+    };
+    function openPain() {
+      hfPause(true);
+      $('painAsk').style.display = '';
+      $('painAnswer').style.display = 'none';
+      $('painBox').classList.add('open');
+      $('painTitle').focus();
+    }
+    function showPain(zone) {
+      hfPause(true);
+      const [title, text] = PAIN[zone], alarm = zone === 'alarm';
+      $('painAsk').style.display = 'none';
+      $('painAnswer').style.display = '';
+      $('painZone').textContent = title;
+      $('painText').textContent = text;
+      $('painSoft').style.display = $('painSkip').style.display = alarm ? 'none' : '';
+      $('painCall').style.display = alarm ? '' : 'none';
+      say(`${title}. ${text}`);
+    }
+    const closePain = () => $('painBox').classList.remove('open');
+    // La serie empieza otra vez desde cero; en el descanso solo continúa
+    function softer() {
+      closePain();
+      hush();
+      hf.paused = false;
+      if (hf.stage === 'rest') hfPause(false);
+      else hfEnter('prep');
     }
 
     function skipStage() {
@@ -3093,7 +3267,7 @@
     $('drawerBackdrop').addEventListener('click', dismissLayers);
 
     $('btnStart').addEventListener('click', () => startAt(Math.max(0, firstPending())));
-    $('btnReset').addEventListener('click', askReset);
+    twoTaps($('btnReset'), 'Empezar de nuevo', 'Toca otra vez para borrar lo de hoy', () => resetToday());
     $('btnPlan').addEventListener('click', () => go('plan'));
     $('btnGuide').addEventListener('click', () => go('guide'));
     document.querySelectorAll('[data-home]').forEach((b) => b.addEventListener('click', goHome));
@@ -3103,10 +3277,15 @@
     $('hfBtnSkip').addEventListener('click', skipStage);
     $('hfBtnAction').addEventListener('click', () => {
       if (hf.stage === 'done') { goHome(); return; }
-      hf.paused = !hf.paused;
-      if (hf.paused) hush();
-      $('hfBtnAction').textContent = hf.paused ? 'Reanudar' : 'Pausar';
+      hfPause(!hf.paused);
     });
+    $('hfBtnPain').addEventListener('click', openPain);
+    $('hfBtnSkipEx').addEventListener('click', skipExercise);
+    document.querySelectorAll('[data-pain]').forEach((b) => b.addEventListener('click', () => showPain(b.dataset.pain)));
+    $('painBack').addEventListener('click', () => { closePain(); hfPause(false); });
+    $('painSoft').addEventListener('click', softer);
+    $('painSkip').addEventListener('click', skipExercise);
+    $('painEnd').addEventListener('click', goHome);
 
     document.querySelectorAll('.phase-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -3117,7 +3296,28 @@
       });
     });
 
-    document.getElementById('btnResetToday').addEventListener('click', () => resetToday(true));
+    twoTaps($('btnResetToday'), 'Reiniciar hoy', 'Borrar las 3 rutinas', () => resetToday(true));
+
+    $('btnBackup').addEventListener('click', () => {
+      const url = URL.createObjectURL(new Blob([JSON.stringify(state)], { type: 'application/json' }));
+      Object.assign(document.createElement('a'), { href: url, download: `kettlebell-respaldo-${state.day}.json` }).click();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      $('backupMsg').textContent = 'Busca la copia en Descargas y súbela a tu Drive.';
+    });
+    $('btnRestore').addEventListener('click', () => $('restoreFile').click());
+    $('restoreFile').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      try {
+        const days = restoreBackup(await file.text());
+        applyExerciseVisuals();
+        renderPlanTab();
+        $('backupMsg').textContent = `Listo: la copia traía ${days} ${days === 1 ? 'día' : 'días'} de fuerza.`;
+      } catch (err) {
+        $('backupMsg').textContent = 'Ese archivo no es una copia de esta app. No cambié nada.';
+      }
+    });
 
     document.querySelectorAll('#readyChecklist input').forEach(inp => {
       inp.addEventListener('change', () => {
@@ -3136,7 +3336,10 @@
         if (view === 'home' && !hf.active && (fresh || autoRoutine() !== lastAuto)) setRoutine(lastAuto = autoRoutine());
         else if (fresh) { applyExerciseVisuals(); renderPlanTab(); }
       }
-      if (!pageVisible) hush();
+      if (!pageVisible) {
+        if (hf.active) hfPause(true); // sin ti delante, la serie no avanza ni se cuenta
+        hush();
+      }
     });
 
     window.addEventListener('popstate', () => {
@@ -3146,6 +3349,8 @@
     });
 
     // Boot
+    // Pide a Chrome que no borre el progreso cuando falte espacio
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     if (history.state) history.replaceState(null, '');
     rollDates();
     syncToggles();

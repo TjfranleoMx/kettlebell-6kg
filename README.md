@@ -1,6 +1,6 @@
 # Kettlebell 6 kg · Guía 3D De Pie (App Android / GitHub Pages)
 
-Aplicación web instalable (PWA) con animación 3D interactiva 360°, 12 ejercicios 100% de pie pensados para cuidar las rodillas, respiración sincronizada y Modo Manos Libres. Optimizada para Android (incluyendo pantallas curvas pOLED 20:9 como el Motorola Edge 60 Fusion).
+Aplicación web instalable (PWA) con animación 3D interactiva 360°, 17 ejercicios 100% de pie pensados para cuidar las rodillas, respiración sincronizada y Modo Manos Libres. Optimizada para Android (incluyendo pantallas curvas pOLED 20:9 como el Motorola Edge 60 Fusion).
 
 ## Cómo publicarla en GitHub Pages
 1. Crea un repositorio público nuevo en GitHub (por ejemplo `kettlebell-6kg`).
@@ -16,6 +16,12 @@ Aplicación web instalable (PWA) con animación 3D interactiva 360°, 12 ejercic
 - **Noche** (4 ejercicios, sin pesa): estiramiento y respiración.
 
 La app propone la que toca según la hora (antes de las 12, de 12 a 19, después).
+
+## Seguridad y progreso
+- **Me duele** y **Saltar ejercicio** detienen la serie sin contarla. Si saltas más de la mitad de la tarde, el día no se marca.
+- Si sales de la app, la serie se queda en pausa hasta que toques **Reanudar**.
+- El plan tiene 5 etapas de dos semanas y 3 días de fuerza por semana.
+- **Mi plan → Guardar copia** descarga tu progreso; **Recuperar copia** lo suma a lo que ya hay.
 
 ## Guía por voz
 Usa la voz en español que ya tiene tu teléfono. Si no habla sin internet: Ajustes de Android → *Salida de texto a voz* → instala **Español (México)**. Se enciende o apaga con el botón **Voz**.

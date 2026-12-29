@@ -19,7 +19,9 @@ const hook = `
     breathAt: (ex, sec) => breathAt(ex, sec), rollDates: (d) => rollDates(d),
     hf: () => hf, openHF: () => openHandsFree(), hfTick: (dt) => hfTick(dt),
     skip: () => skipStage(), complete: () => completeSession(), hfClock: (now) => hfClock(now),
-    shown: () => shownExercise(), reset: () => resetToday()
+    shown: () => shownExercise(), reset: () => resetToday(),
+    skipExercise: () => skipExercise(), pain: (z) => showPain(z), softer: () => softer(),
+    backup: () => JSON.stringify(state), restore: (text) => restoreBackup(text)
   };
 `;
 const src = code.slice(0, code.lastIndexOf('})();')) + hook + '})();';
@@ -34,17 +36,17 @@ function fakeEl() {
   };
 }
 function boot({ three = true, stored, voice } = {}) {
-  const els = {};
+  const els = {}, events = {};
   const store = stored ? { kb6kg_android_v1: JSON.stringify(stored) } : {};
   const ctx = {
     document: {
       getElementById: (id) => (els[id] ||= fakeEl()), createElement: fakeEl,
-      querySelectorAll: () => [], addEventListener() {}, documentElement: fakeEl(), hidden: false
+      querySelectorAll: () => [], addEventListener: (type, fn) => (events[type] ||= []).push(fn), documentElement: fakeEl(), hidden: false
     },
     localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } },
     navigator: { onLine: true }, location: { protocol: 'file:', hostname: '' },
     history: { state: null, pushState() {}, replaceState() {}, back() {}, go() {} },
-    performance, setTimeout() {}, setInterval: () => 1, clearInterval() {}, requestAnimationFrame() {}
+    performance, setTimeout: () => 1, clearTimeout() {}, setInterval: () => 1, clearInterval() {}, requestAnimationFrame() {}
   };
   ctx.window = { addEventListener() {} };
   if (voice) {
@@ -55,7 +57,8 @@ function boot({ three = true, stored, voice } = {}) {
   vm.createContext(ctx);
   vm.runInContext(src, ctx);
   ctx.__kb.setRoutine('tarde'); // las pruebas no dependen de la hora en que se corran
-  return { kb: ctx.__kb, els, store };
+  const hide = (hidden) => { ctx.document.hidden = hidden; events.visibilitychange.forEach((fn) => fn()); };
+  return { kb: ctx.__kb, els, store, hide };
 }
 
 const failures = [];
@@ -174,7 +177,7 @@ check('series se reinician al cambiar de día y el calendario cada lunes, sin pe
   const old = { setsDone: { chair_squat: 2 }, daysDone: [true, false, false, false, false, false, false], phase: 1 };
   const { kb } = boot({ stored: old });
   assert.strictEqual(kb.state.setsDone.chair_squat, 2, 'datos sin fecha se conservan');
-  assert.strictEqual(kb.state.phase, 1);
+  assert.strictEqual(kb.state.phase, 3, 'la etapa guardada conserva sus repeticiones (3 x 12)');
   kb.rollDates(new Date(2027, 0, 5, 9));   // martes
   kb.state.setsDone = { chair_squat: 1 }; kb.state.daysDone[1] = true;
   kb.rollDates(new Date(2027, 0, 5, 23));
@@ -319,6 +322,113 @@ check('respiración abdominal: inhala mientras se infla', () => {
   const ex = kb.ALL.find((e) => e.id === 'belly_breath');
   assert.strictEqual(kb.breathAt(ex, 0.2 * ex.cycleSec).cls, 'inhale');
   assert.strictEqual(kb.breathAt(ex, 0.8 * ex.cycleSec).cls, 'exhale');
+});
+
+check('al salir de la app la serie se pausa y no cuenta sola', () => {
+  const { kb, hide } = boot();
+  kb.state.exIdx = idx(kb, 'kb_deadlift');
+  kb.openHF(); kb.skip(); kb.hfTick(1);
+  hide(true);
+  for (let i = 0; i < 1200; i++) kb.hfTick(1);
+  assert.strictEqual(kb.hf().stage, 'work');
+  assert.strictEqual(kb.state.setsDone.kb_deadlift, undefined, 'contó una serie sin ti');
+  hide(false);
+  assert.strictEqual(kb.hf().paused, true, 'espera a que toques Reanudar');
+});
+
+check('saltar ejercicio no lo cuenta, sigue con el próximo y no lo vuelve a pedir hoy', () => {
+  const { kb } = boot();
+  const run = runner(kb);
+  kb.state.exIdx = idx(kb, 'chair_squat');
+  kb.openHF(); kb.skip(); kb.skipExercise();
+  assert.strictEqual(kb.state.setsDone.chair_squat, undefined);
+  assert.strictEqual(kb.hf().stage, 'rest');
+  assert.strictEqual(kb.shown().id, 'kb_around_waist');
+  kb.skipExercise(); // en el descanso salta el que se está enseñando
+  assert.strictEqual(kb.shown().id, 'kb_chair_row');
+  run('done', 200000);
+  assert.strictEqual(kb.state.setsDone.chair_squat, undefined);
+  assert.strictEqual(kb.state.history.length, 1, 'con casi todo hecho, el día cuenta');
+  kb.rollDates(new Date(2030, 0, 5));
+  assert.strictEqual(Object.keys(kb.state.skipped).length, 0, 'mañana vuelve a aparecer');
+});
+
+check('saltar casi todo termina la sesión sin marcar el día', () => {
+  const { kb } = boot();
+  kb.openHF();
+  for (let i = 0; i < 12; i++) kb.skipExercise();
+  assert.strictEqual(kb.hf().stage, 'done');
+  assert.strictEqual(kb.state.history.length, 0);
+  assert.ok(kb.state.daysDone.every((d) => !d));
+});
+
+check('Me duele: detiene sin contar, y con dolor de pecho no ofrece seguir', () => {
+  const { kb, els } = boot();
+  kb.state.exIdx = idx(kb, 'chair_squat');
+  kb.openHF(); kb.skip(); kb.hfTick(3);
+  kb.pain('knee');
+  assert.strictEqual(kb.hf().paused, true);
+  assert.strictEqual(els.painSoft.style.display, '');
+  assert.strictEqual(els.painCall.style.display, 'none');
+  kb.softer();
+  assert.strictEqual(kb.hf().stage, 'prep', 'la serie empieza otra vez');
+  assert.strictEqual(kb.state.setsDone.chair_squat, undefined);
+  kb.pain('alarm');
+  assert.strictEqual(els.painSoft.style.display, 'none');
+  assert.strictEqual(els.painSkip.style.display, 'none');
+  assert.strictEqual(els.painCall.style.display, '');
+  assert.ok(els.painText.textContent.includes('911'));
+});
+
+check('progresión: cada etapa sube como mucho 25 % las repeticiones de fuerza', () => {
+  const { kb } = boot();
+  const reps = [0, 1, 2, 3, 4].map((p) => kb.EXERCISES.slice(3, 10).filter((e) => !e.timed)
+    .reduce((sum, e) => sum + e.phases[p].sets * e.phases[p].reps * (e.unilateral ? 2 : 1), 0));
+  for (let p = 1; p < 5; p++) assert.ok(reps[p] > reps[p - 1] && reps[p] <= reps[p - 1] * 1.25, reps.join(' > '));
+  kb.ALL.forEach((e) => assert.strictEqual(e.phases.length, 5, e.id));
+  assert.strictEqual((html.match(/class="phase-btn/g) || []).length, 5, 'un botón por etapa');
+});
+
+check('segundo lado: el atleta hace el movimiento en espejo', () => {
+  const { kb } = boot(); kb.build();
+  const run = runner(kb);
+  for (const ex of kb.EXERCISES.filter((e) => e.unilateral).concat(kb.ALL.filter((e) => e.id === 'chest_wall_stretch'))) {
+    const i = kb.ALL.indexOf(ex), extra = i >= 12;
+    kb.setRoutine(extra ? 'noche' : 'tarde');
+    kb.state.exIdx = kb.list().indexOf(ex);
+    kb.openHF(); kb.skip();
+    const snap = () => { kb.pose(i, 0.3, false); return { ...kb.athlete.joints, ...Object.fromEntries(['wall', 'chair', 'kettlebell'].map((p) => [p, kb.props[p].visible ? kb.props[p].position.clone() : new THREE.Vector3()])) }; };
+    const one = snap();
+    kb.skip();
+    const two = snap();
+    for (const [a, b] of [['handL', 'handR'], ['handR', 'handL'], ['kneeL', 'kneeR'], ['kettlebell', 'kettlebell'], ['wall', 'wall'], ['chair', 'chair']]) {
+      const d = Math.hypot(one[a].x + two[b].x, one[a].y - two[b].y, one[a].z - two[b].z);
+      assert.ok(d < 1e-6, ex.id + ': ' + a + ' a ' + d);
+    }
+    run('rest');
+    kb.state.setsDone = {};
+  }
+});
+
+check('respaldo: se recupera en otro celular, se suma a lo que hay y rechaza archivos ajenos', () => {
+  const a = boot().kb;
+  a.state.history = ['2027-1-4', '2027-1-6']; a.state.phase = 2; a.state.setsDone = { kb_deadlift: 2 }; a.state.daysDone[0] = true;
+  const file = a.backup();
+  const { kb: b, store } = boot();
+  b.state.history = ['2027-1-6', '2027-1-8']; b.state.setsDone = { chair_squat: 1 };
+  b.restore(file);
+  assert.strictEqual(b.state.history.join(), '2027-1-6,2027-1-8,2027-1-4');
+  assert.strictEqual(b.state.phase, 2);
+  assert.strictEqual(b.state.setsDone.kb_deadlift, 2);
+  assert.strictEqual(b.state.setsDone.chair_squat, 1, 'no borra lo de este celular');
+  assert.strictEqual(b.state.daysDone[0], true);
+  assert.ok(store.kb6kg_android_v1.includes('2027-1-4'), 'queda guardado');
+  const before = b.backup();
+  for (const bad of ['hola', 'null', '{}', '{"setsDone":[],"history":"x","daysDone":3}']) assert.throws(() => b.restore(bad), undefined, bad);
+  assert.strictEqual(b.backup(), before, 'un archivo malo no cambia nada');
+  b.restore(JSON.stringify({ setsDone: { x: '<b>' }, history: ['<img>', 5], daysDone: [], phase: 99, plan: 2, day: b.state.day, week: b.state.week }));
+  assert.ok(!b.backup().includes('<'), 'se coló texto raro');
+  assert.strictEqual(b.state.phase, 2);
 });
 
 check('el Service Worker precachea archivos que existen, incluido el motor 3D', () => {
